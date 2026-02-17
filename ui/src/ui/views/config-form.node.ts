@@ -27,6 +27,33 @@ function jsonValue(value: unknown): string {
   }
 }
 
+function isUnsupportedPath(path: string, unsupported: Set<string>): boolean {
+  if (unsupported.has(path)) {
+    return true;
+  }
+  const pathSegs = path.split(".");
+  for (const candidate of unsupported) {
+    if (!candidate.includes("*")) {
+      continue;
+    }
+    const candSegs = candidate.split(".");
+    if (candSegs.length !== pathSegs.length) {
+      continue;
+    }
+    let match = true;
+    for (let i = 0; i < candSegs.length; i += 1) {
+      if (candSegs[i] !== "*" && candSegs[i] !== pathSegs[i]) {
+        match = false;
+        break;
+      }
+    }
+    if (match) {
+      return true;
+    }
+  }
+  return false;
+}
+
 // SVG Icons as template literals
 const icons = {
   chevronDown: html`
@@ -112,7 +139,7 @@ export function renderNode(params: {
   const help = hint?.help ?? schema.description;
   const key = pathKey(path);
 
-  if (unsupported.has(key)) {
+  if (isUnsupportedPath(key, unsupported)) {
     return html`<div class="cfg-field cfg-field--error">
       <div class="cfg-field__label">${label}</div>
       <div class="cfg-field__error">Unsupported schema node. Use Raw mode.</div>
