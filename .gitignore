@@ -74,6 +74,7 @@ apps/ios/*.mobileprovision
 # Local untracked files
 .local/
 docs/.local/
+config/
 IDENTITY.md
 USER.md
 .tgz
