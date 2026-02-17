@@ -121,7 +121,12 @@ function isTailnetIPv4(address: string): boolean {
 }
 
 function pickLanIPv4(): string | null {
-  const nets = os.networkInterfaces();
+  let nets: ReturnType<typeof os.networkInterfaces>;
+  try {
+    nets = os.networkInterfaces();
+  } catch {
+    return null;
+  }
   for (const entries of Object.values(nets)) {
     if (!entries) {
       continue;
@@ -146,7 +151,12 @@ function pickLanIPv4(): string | null {
 }
 
 function pickTailnetIPv4(): string | null {
-  const nets = os.networkInterfaces();
+  let nets: ReturnType<typeof os.networkInterfaces>;
+  try {
+    nets = os.networkInterfaces();
+  } catch {
+    return null;
+  }
   for (const entries of Object.values(nets)) {
     if (!entries) {
       continue;
