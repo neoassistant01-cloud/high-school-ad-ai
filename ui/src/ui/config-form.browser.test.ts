@@ -256,4 +256,67 @@ describe("config form renderer", () => {
     const analysis = analyzeConfigSchema(schema);
     expect(analysis.unsupportedPaths).toContain("extra");
   });
+
+  it("does not flag map parent when only wildcard children are unsupported", () => {
+    const schema = {
+      type: "object",
+      properties: {
+        channels: {
+          type: "object",
+          properties: {
+            telegram: {
+              type: "object",
+              properties: {
+                accounts: {
+                  type: "object",
+                  additionalProperties: {
+                    type: "object",
+                    properties: {
+                      capabilities: {
+                        anyOf: [
+                          { type: "array", items: { type: "string" } },
+                          { type: "object", properties: { inlineButtons: { type: "string" } } },
+                        ],
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    };
+    const analysis = analyzeConfigSchema(schema);
+    expect(analysis.unsupportedPaths).not.toContain("channels.telegram.accounts");
+    expect(analysis.unsupportedPaths).toContain("channels.telegram.accounts.*.capabilities");
+
+    const onPatch = vi.fn();
+    const container = document.createElement("div");
+    render(
+      renderConfigForm({
+        schema: analysis.schema,
+        uiHints: {},
+        unsupportedPaths: analysis.unsupportedPaths,
+        value: {
+          channels: {
+            telegram: {
+              accounts: {
+                primary: {
+                  capabilities: { inlineButtons: "all" },
+                },
+              },
+            },
+          },
+        },
+        onPatch,
+      }),
+      container,
+    );
+
+    const text = container.textContent ?? "";
+    expect(text).toContain("Unsupported schema node");
+    expect(text).toContain("Capabilities");
+    expect(text).not.toContain("AccountsUnsupported schema node");
+  });
 });
