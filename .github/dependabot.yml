@@ -10,6 +10,7 @@ registries:
     token: ${{secrets.NPM_NPMJS_TOKEN}}
     replaces-base: true
 
+
 updates:
   # npm dependencies (root)
   - package-ecosystem: npm
@@ -30,9 +31,6 @@ updates:
           - minor
           - patch
     open-pull-requests-limit: 10
-    registries:
-      - npm-npmjs
-
   # GitHub Actions
   - package-ecosystem: github-actions
     directory: /
