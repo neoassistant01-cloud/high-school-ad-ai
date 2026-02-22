@@ -34,6 +34,7 @@ If these conflict, follow the higher item in the list.
 ## Invocation Rules
 
 - Use skill names in prompts, runbooks, and delegation handoffs when a skill exists.
+- For direct code-writing tasks in this workspace, `coding` is the default skill. Layer other skills on top only when they add domain-specific workflow or constraints.
 - Use skill wrapper entrypoints as the default execution command.
 - Treat underlying engine scripts as implementation details unless debugging/testing.
 - Keep wrappers thin; business logic belongs in canonical engine scripts.
@@ -62,6 +63,7 @@ If these conflict, follow the higher item in the list.
 
 ## Anti-Patterns
 
+- Using `coding-agent` for normal in-workspace code edits when `coding` applies
 - Calling `automation/*.py` directly in user-facing runbooks when a skill exists
 - Duplicating full logic in both `skills/*/scripts/run.py` and `automation/*`
 - Letting `TOOLS.md` become the only source of execution policy

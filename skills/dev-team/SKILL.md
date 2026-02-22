@@ -74,7 +74,7 @@ Convert abstract requirements into shipped, verified increments with explicit ro
 1. Product Agent defines prioritized stories and acceptance criteria.
 2. Experience Agent delivers UX artifacts and interaction constraints.
 3. Architecture Agent defines system boundaries and implementation rules.
-4. Frontend and Backend Agents implement in parallel against shared contracts.
+4. Frontend and Backend Agents implement in parallel against shared contracts (use the `coding` skill as the default code-writing workflow unless a stronger domain-specific coding skill applies).
 5. Quality Agent runs test strategy and reports defects with reproduction detail.
 6. DevOps Agent validates pipeline and deployability readiness.
 7. Scrum Agent resolves blockers, reprioritizes, and closes sprint outcomes.

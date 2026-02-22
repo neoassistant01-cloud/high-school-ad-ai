@@ -1,15 +1,22 @@
 ---
 name: coding-agent
-description: 'Delegate coding tasks to Codex, Claude Code, or Pi agents via background process. Use when: (1) building/creating new features or apps, (2) reviewing PRs (spawn in temp dir), (3) refactoring large codebases, (4) iterative coding that needs file exploration. NOT for: simple one-liner fixes (just edit), reading code (use read tool), thread-bound ACP harness requests in chat (for example spawn/run Codex or Claude Code in a Discord thread; use sessions_spawn with runtime:"acp"), or any work in ~/clawd workspace (never spawn agents here). Requires a bash tool that supports pty:true.'
+description: "External coding-CLI orchestrator (Codex/Claude Code/Pi) via PTY/background process. Use only when intentionally spawning a separate coding agent process. NOT the default for in-workspace code edits (use the `coding` skill for that). Requires a bash tool that supports pty:true."
 metadata:
   {
     "openclaw": { "emoji": "🧩", "requires": { "anyBins": ["claude", "codex", "opencode", "pi"] } },
   }
 ---
 
-# Coding Agent (bash-first)
+# Coding Agent (bash-first, external agents only)
 
-Use **bash** (with optional background mode) for all coding agent work. Simple and effective.
+Use **bash** (with optional background mode) for external coding agent process orchestration.
+
+## Scope Boundary (Non-Negotiable)
+
+- This skill is for spawning **separate** coding CLIs (Codex, Claude Code, Pi).
+- For normal code changes performed by Neo or Neo's worker extensions in this
+  workspace, use the `coding` skill instead.
+- Treat this as an escalation/orchestration skill, not the default coding skill.
 
 ## ⚠️ PTY Mode Required!
 

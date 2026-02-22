@@ -11,6 +11,7 @@
 
 - Canonical execution path: `Skill name -> skill wrapper -> canonical engine/script -> tools/APIs`
 - If a skill exists for the capability, prefer the skill name and its wrapper entrypoint over direct engine/script invocation.
+- When writing or modifying code directly in this workspace, use the `coding` skill as the default execution contract unless a more specific coding/domain skill is required.
 - Treat engine scripts as implementation details unless debugging/testing.
 - Keep wrappers thin; business logic belongs in canonical engine scripts.
 - Keep operator-facing docs/runbooks skill-first and engine paths as debug/internal notes.
