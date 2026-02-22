@@ -32,13 +32,13 @@ main and sub-agents can operate consistently.
 - Logs directory: `<set me>`
 - Session logs path pattern: `~/.openclaw/agents/<agentId>/sessions/*.jsonl`
 
-## Legacy context file mapping (from `agent.md`; use if present)
+## Legacy workspace notes (optional migration only)
 
-- Legacy identity path: `.openclaw/identity/identity.md` -> prefer `IDENTITY.md`
-- Legacy persona path: `soul.md` -> prefer `SOUL.md`
-- Legacy mission tracker: `Todo.md`
-- Legacy progress log: `Progress-log.md` (tail recent lines when needed)
-- Legacy memory policy: `.openclaw/memory-policy.md`
+- Older personal workspaces may reference legacy files such as `Todo.md`,
+  `Progress-log.md`, or `.openclaw/memory-policy.md`.
+- Treat those as migration-time references only. Root `AGENTS.md`,
+  `IDENTITY.md`, `SOUL.md`, `SELF_AWARENESS.md`, and `TOOLS.md` are the active
+  runtime doctrine in this workspace.
 
 ## Local command preferences
 

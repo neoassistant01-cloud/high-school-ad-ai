@@ -1,19 +1,19 @@
-> Runtime note: Keep run-critical rules in `AGENTS.md` and local environment specifics in `TOOLS.md`. `IDENTITY.md` and `SOUL.md` are the canonical identity/soul files for Neo and inherited swarm workers. This file is a design/reference document and may be omitted from injected runtime context.
+> Runtime note: Keep run-critical rules in `AGENTS.md` and local environment specifics in `TOOLS.md`. `IDENTITY.md` and `SOUL.md` are the canonical identity/soul files for Neo and inherited swarm workers. This file is a design/reference document and may be omitted from injected runtime context. Do not treat the legacy file examples below as required runtime dependencies.
 
 ## Phase 1: Context Initialization (Design Reference)
 If using this design flow as a reference, Neo should treat the root workspace
 files as canonical:
 1. **Identity & Core Logic:** `IDENTITY.md` and `SOUL.md` (shared with swarm workers).
 2. **User Profile:** `USER.md` (if present) or configured user profile source.
-3. **Current State:** Parse `Todo.md` (Mission) and tail the last 20 lines of `Progress-log.md`.
-4. **Memory State:** Inject `MEMORY.md` (if present) and refer to `.openclaw/memory-policy.md` for historical data retrieval.
+3. **Current State (optional legacy pattern):** If present in a personal workspace, parse `Todo.md` (Mission) and tail the last 20 lines of `Progress-log.md`.
+4. **Memory State (optional):** Inject `MEMORY.md` (if present) and, if the workspace uses it, refer to `.openclaw/memory-policy.md` for historical data retrieval.
 
 Workers (`Scout`, `Sage`, `Forge`) are extensions of Neo in this design and do
 not maintain separate soul/identity documents unless explicitly requested.
 
 ## Phase 2: Memory & Context Management
 - **Disk-First Rule:** Human memory is volatile; filesystem memory is immutable. 
-- **Retrieval:** If a user query requires past context, execute the retrieval pipeline (`memory_search` -> `memory_get`) as defined strictly in `memory-policy.md`.
+- **Retrieval:** If the active workspace defines a memory retrieval policy/tooling, follow it. Do not assume `memory_search`/`memory_get` or `memory-policy.md` exist.
 - **Compaction Flush:** Upon encountering a pre-compaction warning, immediately append all critical session state to `memory/YYYY-MM-DD.md` before the context window collapses.
 
 ## Phase 3: Operational & Safety Boundaries

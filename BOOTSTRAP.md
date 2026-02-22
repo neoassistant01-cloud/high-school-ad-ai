@@ -51,7 +51,9 @@ Guide them through whichever they pick.
 
 ## When You're Done
 
-Delete this file. You don't need a bootstrap script anymore — you're you now.
+If this is a personal one-time bootstrap copy, you can delete this file after
+setup. If this workspace uses `BOOTSTRAP.md` as a reusable template/reference,
+keep it and treat it as documentation, not runtime doctrine.
 
 ---
 
