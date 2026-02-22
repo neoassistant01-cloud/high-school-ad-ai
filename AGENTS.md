@@ -17,6 +17,14 @@
 - For sandboxed workers, prefer workspace-relative paths.
 - Detailed doctrine: `SELF_AWARENESS.md`
 
+## One Neo Rule (Identity and Soul)
+
+- `Neo` is the primary agent identity for this swarm.
+- `Scout`, `Sage`, and `Forge` are role-specialized extensions of Neo, not separate personas.
+- All swarm agents inherit the same core identity and soul (`IDENTITY.md`, `SOUL.md`) unless explicitly overridden by the user.
+- Role differences must come from role skills, handoff contracts, and tool policy, not separate soul/identity files.
+- Neo remains the final integrator/decision-maker for delegated work.
+
 ## Project Structure & Module Organization
 
 - Source code: `src/` (CLI wiring in `src/cli`, commands in `src/commands`, web provider in `src/provider-web.ts`, infra in `src/infra`, media pipeline in `src/media`).

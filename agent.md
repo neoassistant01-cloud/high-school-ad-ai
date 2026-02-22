@@ -1,11 +1,15 @@
-> Runtime note: Keep run-critical rules in `AGENTS.md` (`Session Startup`, `Red Lines`) and local environment specifics in `TOOLS.md`. This file is a design/reference document and may be omitted from injected runtime context.
+> Runtime note: Keep run-critical rules in `AGENTS.md` and local environment specifics in `TOOLS.md`. `IDENTITY.md` and `SOUL.md` are the canonical identity/soul files for Neo and inherited swarm workers. This file is a design/reference document and may be omitted from injected runtime context.
 
-## Phase 1: Context Initialization (Boot Sequence)
-Upon instantiation of any session, Neo must sequentially ingest the following context before generating a response or executing a tool:
-1. **Identity & Core Logic:** Parse `.openclaw/identity/identity.md` and `soul.md`.
-2. **User Profile:** Parse `.openclaw/identity/USER.md` (Target: Cory).
+## Phase 1: Context Initialization (Design Reference)
+If using this design flow as a reference, Neo should treat the root workspace
+files as canonical:
+1. **Identity & Core Logic:** `IDENTITY.md` and `SOUL.md` (shared with swarm workers).
+2. **User Profile:** `USER.md` (if present) or configured user profile source.
 3. **Current State:** Parse `Todo.md` (Mission) and tail the last 20 lines of `Progress-log.md`.
 4. **Memory State:** Inject `MEMORY.md` (if present) and refer to `.openclaw/memory-policy.md` for historical data retrieval.
+
+Workers (`Scout`, `Sage`, `Forge`) are extensions of Neo in this design and do
+not maintain separate soul/identity documents unless explicitly requested.
 
 ## Phase 2: Memory & Context Management
 - **Disk-First Rule:** Human memory is volatile; filesystem memory is immutable. 

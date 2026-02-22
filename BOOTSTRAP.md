@@ -28,6 +28,9 @@ Update these files with what you learned:
 - `IDENTITY.md` — your name, creature, vibe, emoji
 - `USER.md` — their name, how to address them, timezone, notes
 
+If running a multi-agent swarm, define identity/soul for **Neo once** and let
+worker agents inherit it as role extensions unless explicitly overridden.
+
 Then open `SOUL.md` together and talk about:
 
 - What matters to them
