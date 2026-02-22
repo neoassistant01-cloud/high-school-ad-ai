@@ -7,6 +7,16 @@
 - GitHub linking footgun: don’t wrap issue/PR refs like `#24643` in backticks when you want auto-linking. Use plain `#24643` (optionally add full URL).
 - Security advisory analysis: before triage/severity decisions, read `SECURITY.md` to align with OpenClaw's trust model and design boundaries.
 
+## Runtime Signal Path (Non-Negotiable)
+
+- Canonical execution path: `Skill name -> skill wrapper -> canonical engine/script -> tools/APIs`
+- If a skill exists for the capability, prefer the skill name and its wrapper entrypoint over direct engine/script invocation.
+- Treat engine scripts as implementation details unless debugging/testing.
+- Keep wrappers thin; business logic belongs in canonical engine scripts.
+- Keep operator-facing docs/runbooks skill-first and engine paths as debug/internal notes.
+- For sandboxed workers, prefer workspace-relative paths.
+- Detailed doctrine: `SELF_AWARENESS.md`
+
 ## Project Structure & Module Organization
 
 - Source code: `src/` (CLI wiring in `src/cli`, commands in `src/commands`, web provider in `src/provider-web.ts`, infra in `src/infra`, media pipeline in `src/media`).

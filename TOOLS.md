@@ -17,6 +17,14 @@ main and sub-agents can operate consistently.
 - Put machine-specific tool usage details here, not in shared skills.
 - Update this file when your local setup changes (hosts, aliases, paths, devices).
 
+## Signal Path Alignment
+
+- Execution doctrine lives in `SELF_AWARENESS.md`.
+- This file should stay local/operational: record machine specifics, debug paths,
+  and runbooks that implement the doctrine.
+- Keep runbooks skill-first when a skill exists; list raw engine/script paths as
+  debug/internal notes.
+
 ## Local paths (fill in / keep current)
 
 - Primary workspace: `/opt/openclaw`
