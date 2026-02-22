@@ -63,7 +63,7 @@ If these conflict, follow the higher item in the list.
 
 ## Anti-Patterns
 
-- Using `coding-agent` for normal in-workspace code edits when `coding` applies
+- Using `external-coding-agent` for normal in-workspace code edits when `coding` applies
 - Calling `automation/*.py` directly in user-facing runbooks when a skill exists
 - Duplicating full logic in both `skills/*/scripts/run.py` and `automation/*`
 - Letting `TOOLS.md` become the only source of execution policy
