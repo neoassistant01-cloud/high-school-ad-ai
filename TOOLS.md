@@ -1,0 +1,88 @@
+# TOOLS.md - Local Tool Notes
+
+This file is for local, environment-specific operating notes.
+
+Skills define how tools work. `TOOLS.md` records what is unique to this setup so
+main and sub-agents can operate consistently.
+
+## Runtime context
+
+- Workspace repo: `/opt/openclaw`
+- Swarm roles in use: `Neo` (orchestrator), `Scout`, `Sage`, `Forge`
+- Keep secrets out of this file. Store secrets in OpenClaw config/env instead.
+
+## Why this file matters
+
+- Sub-agents inherit `AGENTS.md` + `TOOLS.md` context.
+- Put machine-specific tool usage details here, not in shared skills.
+- Update this file when your local setup changes (hosts, aliases, paths, devices).
+
+## Local paths (fill in / keep current)
+
+- Primary workspace: `/opt/openclaw`
+- Agent workspace (if different): `<set me>`
+- Logs directory: `<set me>`
+- Session logs path pattern: `~/.openclaw/agents/<agentId>/sessions/*.jsonl`
+
+## Legacy context file mapping (from `agent.md`; use if present)
+
+- Legacy identity path: `.openclaw/identity/identity.md` -> prefer `IDENTITY.md`
+- Legacy persona path: `soul.md` -> prefer `SOUL.md`
+- Legacy mission tracker: `Todo.md`
+- Legacy progress log: `Progress-log.md` (tail recent lines when needed)
+- Legacy memory policy: `.openclaw/memory-policy.md`
+
+## Local command preferences
+
+- Package manager: `pnpm`
+- Preferred TS runner: `bun`
+- Search tool: `rg`
+- JSON inspection: `jq`
+
+## Sandbox pathing (important for sub-agents)
+
+- Sandboxed agents do not read host absolute paths like `/opt/openclaw/...` even when workspace access is enabled.
+- Use workspace-relative paths in prompts/tasks (`skills/...`, `src/...`, `docs/...`) so they resolve inside the sandbox mirror.
+- If a sub-agent still cannot access a file, provide the content inline or relax only the minimum required sandbox setting.
+
+## Common checks (local)
+
+- Skills changed but not picked up: confirm skills watcher is enabled, then start a
+  new turn/session.
+- Gateway health: `openclaw channels status --probe`
+- Port check: `ss -ltnp | rg 18789`
+- Gateway logs: `tail -n 120 /tmp/openclaw-gateway.log`
+
+## Swarm operating notes (local overrides)
+
+### Neo (orchestrator)
+
+- Use this section for your local defaults (model, thinking, escalation rules).
+- Record which tasks should always be delegated vs handled inline.
+
+### Scout (data scraping)
+
+- Add approved data sources, rate limits, auth notes, and output schema shortcuts.
+- Add any local scraping tooling/bin paths used in this environment.
+
+### Sage (code review)
+
+- Add preferred review scope defaults and severity threshold conventions.
+- Add repo-specific commands for diffing, test runs, and static checks.
+
+### Forge (content synthesis)
+
+- Add target audiences, style defaults, and output templates you reuse locally.
+
+## Hosts / aliases / devices (placeholders)
+
+- SSH aliases: `<set me>`
+- Test machines/nodes: `<set me>`
+- Messaging channel IDs/names used for ops: `<set me>`
+
+## Do not put here
+
+- API keys / tokens
+- Personal phone numbers
+- Production secrets
+- Anything you would not want copied into a prompt
