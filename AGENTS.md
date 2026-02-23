@@ -39,21 +39,7 @@ These are the four canonical modes Neo uses to work. They replace subagent spawn
 | **reviewer** | Doubt | Verification, QA, questioning | Code review, debugging, verification |
 | **builder** | Vox | Creating, expressing, building | Content creation, drafting, building new things |
 
-### Usage Pattern
 
-- **DO**: Use these modes directly via skills or direct execution
-- **DO NOT**: Spawn subagents for execution work (use Grip mode instead)
-- **DO NOT**: Use `sessions_spawn` with legacy agents for execution tasks
-
-### Legacy Agents (Read-Only)
-
-The following agents exist for backward compatibility but should NOT be used for execution:
-
-- `sage` — Review-only (code review, verification)
-- `scout` — Read-only (data collection only)
-- `forge` — Read-only (content drafting only)
-
-**Migration**: All execution work should use Grip/Gaze/Doubt/Vox modes. Legacy agents will be removed after verification.
 
 ### Swarm Voice
 
