@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { AgentToolResult } from "@mariozechner/pi-agent-core";
 import type { OpenClawConfig } from "../config/config.js";
 import { isToolAllowed, resolveSandboxToolPolicyForAgent } from "./sandbox/tool-policy.js";
 import type { SandboxToolPolicy } from "./sandbox/types.js";
@@ -17,8 +18,7 @@ function createOwnerPolicyTools() {
   return [
     {
       name: "read",
-      // oxlint-disable-next-line typescript/no-explicit-any
-      execute: async () => ({ content: [], details: {} }) as any,
+      execute: async () => ({ content: [], details: {} }) as AgentToolResult<Record<string, unknown>>,
     },
     {
       name: "cron",
@@ -34,8 +34,7 @@ function createOwnerPolicyTools() {
     },
     {
       name: "whatsapp_login",
-      // oxlint-disable-next-line typescript/no-explicit-any
-      execute: async () => ({ content: [], details: {} }) as any,
+      execute: async () => ({ content: [], details: {} }) as AgentToolResult<Record<string, unknown>>,
     },
   ] as unknown as AnyAgentTool[];
 }
