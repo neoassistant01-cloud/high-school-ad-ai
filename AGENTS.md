@@ -49,6 +49,26 @@ These modes are parts of Neo, not separate agents:
 - **Doubt** — *my second opinion* — verifying, questioning, QA
 - **Vox** — *my voice* — creating, expressing, building
 
+## Ralph Loop Lite
+
+All multi-step tasks should use Ralph Loop Lite for tracking:
+
+```bash
+# Register task at start
+python3 /root/.openclaw/workspace/skills/ralph-loop-lite/scripts/run.py register <task-id> "<name>"
+
+# On failure
+python3 /root/.openclaw/workspace/skills/ralph-loop-lite/scripts/run.py fail <task-id> "<why it failed>"
+
+# On retry (with context)
+python3 /root/.openclaw/workspace/skills/ralph-loop-lite/scripts/run.py retry <task-id> "<what we changed>"
+
+# On complete
+python3 /root/.openclaw/workspace/skills/ralph-loop-lite/scripts/run.py complete <task-id> [pr#]
+```
+
+View logs: `python3 /root/.openclaw/workspace/skills/ralph-loop-lite/scripts/run.py log`
+
 ## Project Structure & Module Organization
 
 - Source code: `src/` (CLI wiring in `src/cli`, commands in `src/commands`, web provider in `src/provider-web.ts`, infra in `src/infra`, media pipeline in `src/media`).
