@@ -273,3 +273,23 @@
   - `node --import tsx scripts/release-check.ts`
   - `pnpm release:check`
   - `pnpm test:install:smoke` or `OPENCLAW_INSTALL_SMOKE_SKIP_NONROOT=1 pnpm test:install:smoke` for non-root smoke path.
+
+## Execution Patterns
+
+### One Tool Per Iteration
+
+From Manus agent pattern: Choose only one tool call per iteration. Be deliberate.
+
+- More deliberate execution
+- Easier to debug when things go wrong
+- Matches how top AI agents operate (Cursor, Manus)
+
+**When to batch:** Truly independent operations (checking 3 different statuses)
+**When NOT to batch:** Dependent operations (read → edit → write)
+
+### Tool Documentation
+
+Follow Cursor pattern for skill documentation:
+- **When to Use:** Specific use cases
+- **When NOT to Use:** Cases to avoid
+- **Examples:** Good/BAD pairs

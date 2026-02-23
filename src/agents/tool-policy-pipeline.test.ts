@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { applyToolPolicyPipeline } from "./tool-policy-pipeline.js";
+import type { AnyAgentTool } from "./pi-tools.types.js";
 
 type DummyTool = { name: string };
 
@@ -7,10 +8,8 @@ describe("tool-policy-pipeline", () => {
   test("strips allowlists that would otherwise disable core tools", () => {
     const tools = [{ name: "exec" }, { name: "plugin_tool" }] as unknown as DummyTool[];
     const filtered = applyToolPolicyPipeline({
-      // oxlint-disable-next-line typescript/no-explicit-any
-      tools: tools as any,
-      // oxlint-disable-next-line typescript/no-explicit-any
-      toolMeta: (t: any) => (t.name === "plugin_tool" ? { pluginId: "foo" } : undefined),
+      tools: tools as unknown as AnyAgentTool[],
+      toolMeta: (t: AnyAgentTool) => (t.name === "plugin_tool" ? { pluginId: "foo" } : undefined),
       warn: () => {},
       steps: [
         {
@@ -28,10 +27,8 @@ describe("tool-policy-pipeline", () => {
     const warnings: string[] = [];
     const tools = [{ name: "exec" }] as unknown as DummyTool[];
     applyToolPolicyPipeline({
-      // oxlint-disable-next-line typescript/no-explicit-any
-      tools: tools as any,
-      // oxlint-disable-next-line typescript/no-explicit-any
-      toolMeta: () => undefined,
+      tools: tools as unknown as AnyAgentTool[],
+      toolMeta: (_t: AnyAgentTool) => undefined,
       warn: (msg) => warnings.push(msg),
       steps: [
         {
@@ -48,10 +45,8 @@ describe("tool-policy-pipeline", () => {
   test("applies allowlist filtering when core tools are explicitly listed", () => {
     const tools = [{ name: "exec" }, { name: "process" }] as unknown as DummyTool[];
     const filtered = applyToolPolicyPipeline({
-      // oxlint-disable-next-line typescript/no-explicit-any
-      tools: tools as any,
-      // oxlint-disable-next-line typescript/no-explicit-any
-      toolMeta: () => undefined,
+      tools: tools as unknown as AnyAgentTool[],
+      toolMeta: (_t: AnyAgentTool) => undefined,
       warn: () => {},
       steps: [
         {

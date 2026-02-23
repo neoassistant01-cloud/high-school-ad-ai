@@ -28,11 +28,48 @@ main and sub-agents can operate consistently.
 ## Local paths (fill in / keep current)
 
 - Primary workspace: `/opt/openclaw`
-- Agent workspace (if different): `<set me>`
+- Agent workspace (custom skills): `/root/.openclaw/workspace/skills`
 - Logs directory: `<set me>`
 - Session logs path pattern: `~/.openclaw/agents/<agentId>/sessions/*.jsonl`
 
-## Legacy workspace notes (optional migration only)
+## Skills paths
+
+- **Custom skills** (canonical): `/root/.openclaw/workspace/skills/` — user's personal automation (saas-factory, momentum-builder, trading-desk, etc.)
+- **Core skills**: `/opt/openclaw/skills/` — shipped with OpenClaw repo
+
+**Runtime precedence** (highest wins):
+`extra < bundled < managed < agents-personal < agents-project < workspace`
+
+Workspace skills (`/root/.openclaw/workspace/skills/`) have highest priority — they override all others if names conflict.
+
+### Skill Index
+
+A unified skill index is maintained at `/root/.openclaw/workspace/skills-index.json`.
+
+**Commands:**
+```bash
+# Build/update index
+node /root/.openclaw/workspace/skills-indexer.js build
+
+# List all skills
+node /root/.openclaw/workspace/skills-indexer.js list
+
+# Find specific skill
+node /root/.openclaw/workspace/skills-indexer.js find <name>
+
+# Auto-rebuild on changes (watcher)
+node /root/.openclaw/workspace/skills-watcher.js
+```
+
+**Index Features:**
+- Manifest-driven: prioritizes `manifest.json` > `_meta.json` > `SKILL.md`
+- Shadowing: user skills override core skills with same name
+- Cached: O(1) lookups via JSON cache
+- Auto-rebuild: Use watcher for automatic index updates on file changes
+
+**Architecture:**
+- **Indexer** provides the map of available skills (discovery/cataloging)
+- **Runtime** applies the policy of execution (precedence/shadowing)
 
 - Older personal workspaces may reference legacy files such as `Todo.md`,
   `Progress-log.md`, or `.openclaw/memory-policy.md`.
