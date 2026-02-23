@@ -8,7 +8,7 @@ main and sub-agents can operate consistently.
 ## Runtime context
 
 - Workspace repo: `/opt/openclaw`
-- Swarm roles in use: `Neo` (orchestrator), `Scout`, `Sage`, `Forge`
+- Swarm roles in use: Neo (via Grip, Gaze, Doubt, Vox)
 - Keep secrets out of this file. Store secrets in OpenClaw config/env instead.
 
 ## Why this file matters

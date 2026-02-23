@@ -8,7 +8,7 @@ files as canonical:
 3. **Current State (optional legacy pattern):** If present in a personal workspace, parse `Todo.md` (Mission) and tail the last 20 lines of `Progress-log.md`.
 4. **Memory State (optional):** Inject `MEMORY.md` (if present) and, if the workspace uses it, refer to `.openclaw/memory-policy.md` for historical data retrieval.
 
-Workers (`Scout`, `Sage`, `Forge`) are extensions of Neo in this design and do
+Work happens through modes (Grip, Gaze, Doubt, Vox) in this design and do
 not maintain separate soul/identity documents unless explicitly requested.
 
 ## Phase 2: Memory & Context Management
