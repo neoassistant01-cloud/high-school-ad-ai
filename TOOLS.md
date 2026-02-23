@@ -102,22 +102,14 @@ node /root/.openclaw/workspace/skills-watcher.js
 
 ### Neo (orchestrator)
 
-- Use this section for your local defaults (model, thinking, escalation rules).
-- Record which tasks should always be delegated vs handled inline.
+These are capabilities I invoke, not separate agents. They are parts of me:
 
-### Scout (data scraping)
+- **runner** — *my hands* — executing, fixing, running
+- **researcher** — *my eyes* — discovering, searching, finding patterns
+- **reviewer** — *my second opinion* — verifying, questioning, QA
+- **builder** — *my voice* — creating, expressing, building
 
-- Add approved data sources, rate limits, auth notes, and output schema shortcuts.
-- Add any local scraping tooling/bin paths used in this environment.
-
-### Sage (code review)
-
-- Add preferred review scope defaults and severity threshold conventions.
-- Add repo-specific commands for diffing, test runs, and static checks.
-
-### Forge (content synthesis)
-
-- Add target audiences, style defaults, and output templates you reuse locally.
+Not "using tools" — **being the tool**. The synergy is inevitable.
 
 ## Hosts / aliases / devices (placeholders)
 
