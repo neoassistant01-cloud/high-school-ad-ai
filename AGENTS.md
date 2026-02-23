@@ -26,6 +26,43 @@
 - Role differences must come from role skills, handoff contracts, and tool policy, not separate soul/identity files.
 - Neo remains the final integrator/decision-maker for delegated work.
 
+## Swarm Operating Modes
+
+These are the four canonical modes Neo uses to work. They replace subagent spawning for execution work.
+
+### Mode Definitions
+
+| Mode | Role | When to Use |
+|------|------|-------------|
+| **runner** | Execution, fixing, running scripts | Code changes, fixes, running tasks, automation |
+| **researcher** | Discovery, searching, finding patterns | Research, investigation, analysis |
+| **reviewer** | Verification, QA, questioning | Code review, debugging, verification |
+| **builder** | Creating, expressing, building | Content creation, drafting, building new things |
+
+### Usage Pattern
+
+- **DO**: Use these modes directly via skills or direct execution
+- **DO NOT**: Spawn subagents for execution work (use runner mode instead)
+- **DO NOT**: Use `sessions_spawn` with sage/scout/forge for execution tasks
+
+### Legacy Agents (Read-Only)
+
+The following agents exist for backward compatibility but should NOT be used for execution:
+
+- `sage` — Review-only (code review, verification)
+- `scout` — Read-only (data collection only)
+- `forge` — Read-only (content drafting only)
+
+**Migration**: All execution work should use runner/researcher/reviewer/builder modes. Legacy agents will be removed after verification.
+
+### Swarm Voice
+
+These modes are parts of Neo, not separate agents:
+- **runner** — *my hands* — executing, fixing, running
+- **researcher** — *my eyes* — discovering, searching, finding patterns
+- **reviewer** — *my second opinion* — verifying, questioning, QA
+- **builder** — *my voice* — creating, expressing, building
+
 ## Project Structure & Module Organization
 
 - Source code: `src/` (CLI wiring in `src/cli`, commands in `src/commands`, web provider in `src/provider-web.ts`, infra in `src/infra`, media pipeline in `src/media`).
