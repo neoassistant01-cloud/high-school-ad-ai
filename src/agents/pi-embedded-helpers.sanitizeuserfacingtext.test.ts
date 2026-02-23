@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { AgentMessage } from "@mariozechner/pi-agent-core";
 import {
   downgradeOpenAIFunctionCallReasoningPairs,
   downgradeOpenAIReasoningBlocks,
@@ -238,8 +239,7 @@ describe("downgradeOpenAIReasoningBlocks", () => {
       },
     ];
 
-    // oxlint-disable-next-line typescript/no-explicit-any
-    expect(downgradeOpenAIReasoningBlocks(input as any)).toEqual(input);
+    expect(downgradeOpenAIReasoningBlocks(input as AgentMessage[])).toEqual(input);
   });
 
   it("drops orphaned reasoning blocks without following content", () => {
@@ -256,8 +256,7 @@ describe("downgradeOpenAIReasoningBlocks", () => {
       { role: "user", content: "next" },
     ];
 
-    // oxlint-disable-next-line typescript/no-explicit-any
-    expect(downgradeOpenAIReasoningBlocks(input as any)).toEqual([
+    expect(downgradeOpenAIReasoningBlocks(input as AgentMessage[])).toEqual([
       { role: "user", content: "next" },
     ]);
   });
@@ -275,8 +274,7 @@ describe("downgradeOpenAIReasoningBlocks", () => {
       },
     ];
 
-    // oxlint-disable-next-line typescript/no-explicit-any
-    expect(downgradeOpenAIReasoningBlocks(input as any)).toEqual([]);
+    expect(downgradeOpenAIReasoningBlocks(input as AgentMessage[])).toEqual([]);
   });
 
   it("keeps non-reasoning thinking signatures", () => {
@@ -293,8 +291,7 @@ describe("downgradeOpenAIReasoningBlocks", () => {
       },
     ];
 
-    // oxlint-disable-next-line typescript/no-explicit-any
-    expect(downgradeOpenAIReasoningBlocks(input as any)).toEqual(input);
+    expect(downgradeOpenAIReasoningBlocks(input as AgentMessage[])).toEqual(input);
   });
 
   it("is idempotent for orphaned reasoning cleanup", () => {
@@ -311,10 +308,8 @@ describe("downgradeOpenAIReasoningBlocks", () => {
       { role: "user", content: "next" },
     ];
 
-    // oxlint-disable-next-line typescript/no-explicit-any
-    const once = downgradeOpenAIReasoningBlocks(input as any);
-    // oxlint-disable-next-line typescript/no-explicit-any
-    const twice = downgradeOpenAIReasoningBlocks(once as any);
+    const once = downgradeOpenAIReasoningBlocks(input as AgentMessage[]);
+    const twice = downgradeOpenAIReasoningBlocks(once as AgentMessage[]);
     expect(twice).toEqual(once);
   });
 });
