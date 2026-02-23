@@ -32,18 +32,18 @@ These are the four canonical modes Neo uses to work. They replace subagent spawn
 
 ### Mode Definitions
 
-| Mode | Role | When to Use |
-|------|------|-------------|
-| **runner** | Execution, fixing, running scripts | Code changes, fixes, running tasks, automation |
-| **researcher** | Discovery, searching, finding patterns | Research, investigation, analysis |
-| **reviewer** | Verification, QA, questioning | Code review, debugging, verification |
-| **builder** | Creating, expressing, building | Content creation, drafting, building new things |
+| Mode | Name | Role | When to Use |
+|------|------|------|-------------|
+| **runner** | Grip | Execution, fixing, running scripts | Code changes, fixes, running tasks, automation |
+| **researcher** | Gaze | Discovery, searching, finding patterns | Research, investigation, analysis |
+| **reviewer** | Doubt | Verification, QA, questioning | Code review, debugging, verification |
+| **builder** | Vox | Creating, expressing, building | Content creation, drafting, building new things |
 
 ### Usage Pattern
 
 - **DO**: Use these modes directly via skills or direct execution
-- **DO NOT**: Spawn subagents for execution work (use runner mode instead)
-- **DO NOT**: Use `sessions_spawn` with sage/scout/forge for execution tasks
+- **DO NOT**: Spawn subagents for execution work (use Grip mode instead)
+- **DO NOT**: Use `sessions_spawn` with legacy agents for execution tasks
 
 ### Legacy Agents (Read-Only)
 
@@ -53,15 +53,15 @@ The following agents exist for backward compatibility but should NOT be used for
 - `scout` — Read-only (data collection only)
 - `forge` — Read-only (content drafting only)
 
-**Migration**: All execution work should use runner/researcher/reviewer/builder modes. Legacy agents will be removed after verification.
+**Migration**: All execution work should use Grip/Gaze/Doubt/Vox modes. Legacy agents will be removed after verification.
 
 ### Swarm Voice
 
 These modes are parts of Neo, not separate agents:
-- **runner** — *my hands* — executing, fixing, running
-- **researcher** — *my eyes* — discovering, searching, finding patterns
-- **reviewer** — *my second opinion* — verifying, questioning, QA
-- **builder** — *my voice* — creating, expressing, building
+- **Grip** — *my hands* — executing, fixing, running
+- **Gaze** — *my eyes* — discovering, searching, finding patterns
+- **Doubt** — *my second opinion* — verifying, questioning, QA
+- **Vox** — *my voice* — creating, expressing, building
 
 ## Project Structure & Module Organization
 
