@@ -15,6 +15,7 @@ import {
   markAuthProfileUsed,
   resolveProfilesUnavailableReason,
 } from "../auth-profiles.js";
+import { estimateSessionFileTokens, SAFETY_MARGIN } from "../compaction.js";
 import {
   CONTEXT_WINDOW_HARD_MIN_TOKENS,
   CONTEXT_WINDOW_WARN_BELOW_TOKENS,
@@ -48,6 +49,7 @@ import {
   pickFallbackThinkingLevel,
   type FailoverReason,
 } from "../pi-embedded-helpers.js";
+import { resolveCompactionReserveTokensFloor } from "../pi-settings.js";
 import { derivePromptTokens, normalizeUsage, type UsageLike } from "../usage.js";
 import { redactRunIdentifier, resolveRunWorkspaceDir } from "../workspace-run.js";
 import { compactEmbeddedPiSessionDirect } from "./compact.js";
@@ -671,6 +673,55 @@ export async function runEmbeddedPiAgent(
           agentDir,
         });
       };
+
+      // Proactive compaction: if the session is already near-full before the run
+      // starts, compact now so the model sees full tool outputs. This handles
+      // providers (e.g. MiniMax) that silently truncate context rather than
+      // returning an overflow error — making reactive compaction impossible.
+      if (!isProbeSession && params.sessionFile) {
+        const reserveTokens = resolveCompactionReserveTokensFloor(params.config);
+        const usableTokens = ctxInfo.tokens - reserveTokens;
+        const estimatedSessionTokens = await estimateSessionFileTokens(params.sessionFile);
+        if (estimatedSessionTokens * SAFETY_MARGIN > usableTokens) {
+          log.warn(
+            `[proactive-compaction] session near-full before run: ` +
+              `estimated=${estimatedSessionTokens} threshold=${Math.floor(usableTokens / SAFETY_MARGIN)} ` +
+              `contextWindow=${ctxInfo.tokens} reserveTokens=${reserveTokens}; ` +
+              `triggering proactive compaction for ${provider}/${modelId}`,
+          );
+          const proactiveResult = await compactEmbeddedPiSessionDirect({
+            sessionId: params.sessionId,
+            sessionKey: params.sessionKey,
+            messageChannel: params.messageChannel,
+            messageProvider: params.messageProvider,
+            agentAccountId: params.agentAccountId,
+            authProfileId: lastProfileId,
+            sessionFile: params.sessionFile,
+            workspaceDir: resolvedWorkspace,
+            agentDir,
+            config: params.config,
+            skillsSnapshot: params.skillsSnapshot,
+            senderIsOwner: params.senderIsOwner,
+            provider,
+            model: modelId,
+            thinkLevel: params.thinkLevel,
+            reasoningLevel: params.reasoningLevel,
+            bashElevated: params.bashElevated,
+            extraSystemPrompt: params.extraSystemPrompt,
+            ownerNumbers: params.ownerNumbers,
+            trigger: "overflow",
+          });
+          if (proactiveResult.compacted) {
+            autoCompactionCount += 1;
+            log.info(`[proactive-compaction] succeeded for ${provider}/${modelId}`);
+          } else {
+            log.warn(
+              `[proactive-compaction] skipped or failed for ${provider}/${modelId}: ${proactiveResult.reason ?? "no reason"}`,
+            );
+          }
+        }
+      }
+
       try {
         let authRetryPending = false;
         while (true) {
