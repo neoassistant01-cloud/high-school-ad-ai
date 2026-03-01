@@ -199,7 +199,7 @@ vi.mock("./utils.js", () => ({
 
 vi.mock("../compaction.js", () => ({
   estimateSessionFileTokens: vi.fn(async () => 0),
-  SAFETY_MARGIN: 1.2,
+  SAFETY_MARGIN: 1.2, // must match real value in compaction.ts; proactive compaction threshold math depends on this
 }));
 
 vi.mock("../pi-settings.js", () => ({

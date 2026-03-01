@@ -188,9 +188,14 @@ describe("runEmbeddedPiAgent overflow compaction trigger routing", () => {
     });
 
     expect(mockedCompactDirect).toHaveBeenCalledTimes(1);
+    // Proactive compaction intentionally reuses trigger: "overflow" (the only non-manual
+    // trigger in CompactEmbeddedPiSessionParams) — the [proactive-compaction] log prefix
+    // distinguishes it from reactive overflow compaction.
     expect(mockedCompactDirect).toHaveBeenCalledWith(
       expect.objectContaining({ trigger: "overflow" }),
     );
+    // Attempt must have run exactly once (ensures ordering check below is meaningful)
+    expect(mockedRunEmbeddedAttempt).toHaveBeenCalledTimes(1);
 
     // Compact must have been called before the attempt
     const compactOrder = mockedCompactDirect.mock.invocationCallOrder[0];
