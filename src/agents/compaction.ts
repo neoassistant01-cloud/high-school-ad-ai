@@ -197,6 +197,39 @@ export function isOversizedForSummary(msg: AgentMessage, contextWindow: number):
   return tokens > contextWindow * 0.5;
 }
 
+/**
+ * Read a pi-session JSONL file and estimate its total message tokens.
+ * Returns 0 if the file does not exist or cannot be parsed.
+ * Used for proactive compaction checks before a run starts.
+ */
+export async function estimateSessionFileTokens(sessionFile: string): Promise<number> {
+  if (!sessionFile?.trim()) {
+    return 0;
+  }
+  let raw: string;
+  try {
+    const { readFile } = await import("node:fs/promises");
+    raw = await readFile(sessionFile, "utf-8");
+  } catch {
+    return 0;
+  }
+  const messages: AgentMessage[] = [];
+  for (const line of raw.split(/\r?\n/)) {
+    if (!line.trim()) {
+      continue;
+    }
+    try {
+      const entry = JSON.parse(line) as { type?: string; message?: unknown };
+      if (entry.type === "message" && entry.message) {
+        messages.push(entry.message as AgentMessage);
+      }
+    } catch {
+      // skip malformed lines
+    }
+  }
+  return estimateMessagesTokens(messages);
+}
+
 async function summarizeChunks(params: {
   messages: AgentMessage[];
   model: NonNullable<ExtensionContext["model"]>;
