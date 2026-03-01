@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import type { AgentMessage } from "@mariozechner/pi-agent-core";
 import type { ExtensionContext } from "@mariozechner/pi-coding-agent";
 import { estimateTokens, generateSummary } from "@mariozechner/pi-coding-agent";
@@ -208,7 +209,6 @@ export async function estimateSessionFileTokens(sessionFile: string): Promise<nu
   }
   let raw: string;
   try {
-    const { readFile } = await import("node:fs/promises");
     raw = await readFile(sessionFile, "utf-8");
   } catch {
     return 0;
