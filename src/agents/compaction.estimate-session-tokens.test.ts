@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { estimateSessionFileTokens } from "./compaction.js";
+import { estimateMessagesTokens, estimateSessionFileTokens } from "./compaction.js";
 
 describe("estimateSessionFileTokens", () => {
   let tmpDir: string;
@@ -53,20 +53,28 @@ describe("estimateSessionFileTokens", () => {
       ].join("\n"),
     );
     const result = await estimateSessionFileTokens(file);
-    expect(result).toBeGreaterThan(0);
+    const expectedTokens = estimateMessagesTokens([{ role: "user", content: "hello" } as never]);
+    expect(result).toBe(expectedTokens);
   });
 
   it("returns positive estimate for a session with message entries", async () => {
-    const file = path.join(tmpDir, "session.jsonl");
-    const messages = [
-      { role: "user", content: "What is the capital of France?" },
-      { role: "assistant", content: "Paris." },
-      { role: "user", content: "And Germany?" },
-      { role: "assistant", content: "Berlin." },
-    ];
-    const lines = messages.map((m) => JSON.stringify({ type: "message", message: m }));
-    await fs.writeFile(file, lines.join("\n") + "\n");
-    const result = await estimateSessionFileTokens(file);
-    expect(result).toBeGreaterThan(0);
+    const file1 = path.join(tmpDir, "session1.jsonl");
+    const file4 = path.join(tmpDir, "session4.jsonl");
+    const msg = (text: string) =>
+      JSON.stringify({ type: "message", message: { role: "user", content: text } });
+    await fs.writeFile(file1, msg("Hello") + "\n");
+    await fs.writeFile(
+      file4,
+      [
+        msg("What is the capital of France?"),
+        msg("Paris."),
+        msg("And Germany?"),
+        msg("Berlin."),
+      ].join("\n") + "\n",
+    );
+    const result1 = await estimateSessionFileTokens(file1);
+    const result4 = await estimateSessionFileTokens(file4);
+    expect(result1).toBeGreaterThan(0);
+    expect(result4).toBeGreaterThan(result1);
   });
 });
