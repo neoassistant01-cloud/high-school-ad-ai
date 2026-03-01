@@ -196,3 +196,12 @@ vi.mock("./utils.js", () => ({
     return String(err);
   }),
 }));
+
+vi.mock("../compaction.js", () => ({
+  estimateSessionFileTokens: vi.fn(async () => 0),
+  SAFETY_MARGIN: 1.2,
+}));
+
+vi.mock("../pi-settings.js", () => ({
+  resolveCompactionReserveTokensFloor: vi.fn(() => 20000),
+}));
