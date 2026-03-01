@@ -227,7 +227,11 @@ export async function estimateSessionFileTokens(sessionFile: string): Promise<nu
       // skip malformed lines
     }
   }
-  return estimateMessagesTokens(messages);
+  try {
+    return estimateMessagesTokens(messages);
+  } catch {
+    return 0;
+  }
 }
 
 async function summarizeChunks(params: {
