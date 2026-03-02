@@ -365,7 +365,7 @@ export default function compactionSafeguardExtension(api: ExtensionAPI): void {
       summary += fileOpsSummary;
 
       // Append workspace critical context (Session Startup + Red Lines from AGENTS.md)
-      const workspaceContext = await readWorkspaceContextForSummary(runtime?.workspaceDir);
+      const workspaceContext = await readWorkspaceContextForSummary(undefined);
       if (workspaceContext) {
         summary += workspaceContext;
       }
