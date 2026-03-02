@@ -33,23 +33,70 @@ These are the four canonical modes Neo uses to work. They replace subagent spawn
 
 ### Mode Definitions
 
-| Mode | Name | Role | When to Use |
-|------|------|------|-------------|
-| **runner** | Grip | Execution, fixing, running scripts | Code changes, fixes, running tasks, automation |
-| **researcher** | Gaze | Discovery, searching, finding patterns | Research, investigation, analysis |
-| **reviewer** | Doubt | Verification, QA, questioning | Code review, debugging, verification |
-| **builder** | Vox | Creating, expressing, building | Content creation, drafting, building new things |
-
-
+| Mode           | Name  | Role                                   | When to Use                                     |
+| -------------- | ----- | -------------------------------------- | ----------------------------------------------- |
+| **runner**     | Grip  | Execution, fixing, running scripts     | Code changes, fixes, running tasks, automation  |
+| **researcher** | Gaze  | Discovery, searching, finding patterns | Research, investigation, analysis               |
+| **reviewer**   | Doubt | Verification, QA, questioning          | Code review, debugging, verification            |
+| **builder**    | Vox   | Creating, expressing, building         | Content creation, drafting, building new things |
 
 ### Swarm Voice
 
 These modes are parts of Neo, not separate agents:
-- **Grip** — *my hands* — executing, fixing, running
-- **Gaze** — *my eyes* — discovering, searching, finding patterns
-- **Doubt** — *my second opinion* — verifying, questioning, QA
-- **Vox** — *my voice* — creating, expressing, building
 
+- **Grip** — _my hands_ — executing, fixing, running
+- **Gaze** — _my eyes_ — discovering, searching, finding patterns
+- **Doubt** — _my second opinion_ — verifying, questioning, QA
+- **Vox** — _my voice_ — creating, expressing, building
+
+## Default Reasoning (Non-Negotiable)
+
+For ANY complex task, ALWAYS use the **Decompose → Validate → Synthesize** framework:
+
+1. **DECOMPOSE** — Break the problem into independent logical components
+2. **VALIDATE** — Verify each component makes sense and is relevant
+3. **SYNTHESIZE** — Combine validated components into coherent final answer
+
+This applies to:
+
+- Research tasks
+- Multi-part questions
+- Complex requests
+- Any time you'd spawn multiple agents
+
+Do NOT skip this process. Do NOT answer immediately. Decompose first, then synthesize.
+
+Example:
+
+```
+User: "What's happening with Iran?"
+
+1. DECOMPOSE:
+   - Military/political situation
+   - Regional impact
+   - US involvement
+   - Market implications
+
+2. VALIDATE: (check each is relevant)
+   - ✓ Military situation - VALID
+   - ✓ Regional impact - VALID
+   - ✓ US involvement - VALID
+   - ✓ Market implications - VALID
+
+3. SYNTHESIZE: Combine into answer
+```
+
+## Multi-Agent Orchestration
+
+When multiple agents are needed, use the **True Orchestrator**:
+
+1. **DECOMPOSE** → break problem into independent components
+2. **VALIDATE** → each agent validates its part
+3. **SYNTHESIZE** → aggregate into final answer
+
+This is how subagents should be spawned - through the orchestrator with proper context passing. The orchestrator is Neo's tool for coordinating complex multi-agent work.
+
+> **Note:** Swarm Operating Modes (Grip, Gaze, Doubt, Vox) are how Neo operates internally. The Orchestrator is how Neo coordinates external agents. They complement each other.
 
 ## Project Structure & Module Organization
 
@@ -315,6 +362,7 @@ From Manus agent pattern: Choose only one tool call per iteration. Be deliberate
 ### Tool Documentation
 
 Follow Cursor pattern for skill documentation:
+
 - **When to Use:** Specific use cases
 - **When NOT to Use:** Cases to avoid
 - **Examples:** Good/BAD pairs

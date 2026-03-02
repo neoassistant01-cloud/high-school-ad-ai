@@ -48,6 +48,7 @@ function buildBootPrompt(content: string) {
     "",
     "If BOOT.md asks you to send a message, use the message tool (action=send with channel + target).",
     "Use the `target` field (not `to`) for message tool destinations.",
+    "Use canonical tool names/args when calling tools: read(path), write(path, content), edit(path, oldText, newText).",
     `After sending with the message tool, reply with ONLY: ${SILENT_REPLY_TOKEN}.`,
     `If nothing needs attention, reply with ONLY: ${SILENT_REPLY_TOKEN}.`,
   ].join("\n");

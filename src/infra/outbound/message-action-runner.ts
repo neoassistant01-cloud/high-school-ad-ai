@@ -13,6 +13,11 @@ import type {
   ChannelThreadingToolContext,
 } from "../../channels/plugins/types.js";
 import type { OpenClawConfig } from "../../config/config.js";
+import {
+  canonicalizeMainSessionAlias,
+  loadSessionStore,
+  resolveStorePath,
+} from "../../config/sessions.js";
 import { getAgentScopedMediaLocalRoots } from "../../media/local-roots.js";
 import { buildChannelAccountBindings } from "../../routing/bindings.js";
 import { normalizeAgentId } from "../../routing/session-key.js";
@@ -53,6 +58,7 @@ import {
 import { executePollAction, executeSendAction } from "./outbound-send-service.js";
 import { ensureOutboundSessionEntry, resolveOutboundSessionRoute } from "./outbound-session.js";
 import { resolveChannelTarget, type ResolvedMessagingTarget } from "./target-resolver.js";
+import { resolveSessionDeliveryTarget } from "./targets.js";
 import { extractToolPayload } from "./tool-payload.js";
 
 export type MessageActionRunnerGateway = {
@@ -295,6 +301,76 @@ function resolveGateway(input: RunMessageActionParams): MessageActionRunnerGatew
     clientDisplayName: input.gateway.clientDisplayName,
     mode: input.gateway.mode,
   };
+}
+
+function inferSessionDeliveryContext(params: {
+  cfg: OpenClawConfig;
+  sessionKey?: string;
+  agentId?: string;
+  preferredChannel?: string;
+}): {
+  channel?: ChannelId;
+  to?: string;
+  accountId?: string;
+  threadId?: string | number;
+} | null {
+  const sessionKey = params.sessionKey?.trim();
+  const agentId = params.agentId?.trim();
+  if (!sessionKey || !agentId) {
+    return null;
+  }
+  const canonicalSessionKey = canonicalizeMainSessionAlias({
+    cfg: params.cfg,
+    agentId,
+    sessionKey,
+  });
+  const storePath = resolveStorePath(params.cfg.session?.store, { agentId });
+  const store = loadSessionStore(storePath);
+  const entry = store[canonicalSessionKey] ?? store[sessionKey];
+  if (!entry) {
+    return null;
+  }
+  const preferredChannel = normalizeMessageChannel(params.preferredChannel);
+  const requestedChannel =
+    preferredChannel && isDeliverableMessageChannel(preferredChannel) ? preferredChannel : "last";
+  const resolved = resolveSessionDeliveryTarget({
+    entry,
+    requestedChannel,
+  });
+  return {
+    channel: resolved.channel,
+    to: resolved.to,
+    accountId: resolved.accountId,
+    threadId: resolved.threadId,
+  };
+}
+
+function isCurrentSessionAliasTarget(params: {
+  cfg: OpenClawConfig;
+  target?: string;
+  sessionKey?: string;
+  agentId?: string;
+}): boolean {
+  const rawTarget = params.target?.trim();
+  const sessionKey = params.sessionKey?.trim();
+  const agentId = params.agentId?.trim();
+  if (!rawTarget || !sessionKey || !agentId) {
+    return false;
+  }
+  if (rawTarget === sessionKey) {
+    return true;
+  }
+  const canonicalCurrent = canonicalizeMainSessionAlias({
+    cfg: params.cfg,
+    agentId,
+    sessionKey,
+  });
+  const canonicalTarget = canonicalizeMainSessionAlias({
+    cfg: params.cfg,
+    agentId,
+    sessionKey: rawTarget,
+  });
+  return canonicalCurrent === canonicalTarget;
 }
 
 async function handleBroadcastAction(
@@ -710,6 +786,15 @@ export async function runMessageAction(
     return handleBroadcastAction(input, params);
   }
 
+  const explicitChannelBeforeInference =
+    typeof params.channel === "string" ? params.channel.trim() : "";
+  const sessionDelivery = inferSessionDeliveryContext({
+    cfg,
+    sessionKey: input.sessionKey,
+    agentId: resolvedAgentId,
+    preferredChannel: explicitChannelBeforeInference || undefined,
+  });
+
   const explicitTarget = typeof params.target === "string" ? params.target.trim() : "";
   const hasLegacyTarget =
     (typeof params.to === "string" && params.to.trim().length > 0) ||
@@ -724,7 +809,8 @@ export async function runMessageAction(
     actionRequiresTarget(action) &&
     !actionHasTarget(action, params)
   ) {
-    const inferredTarget = input.toolContext?.currentChannelId?.trim();
+    const inferredTarget =
+      input.toolContext?.currentChannelId?.trim() || sessionDelivery?.to?.trim();
     if (inferredTarget) {
       params.target = inferredTarget;
     }
@@ -744,6 +830,27 @@ export async function runMessageAction(
     const inferredChannel = normalizeMessageChannel(input.toolContext?.currentChannelProvider);
     if (inferredChannel && isDeliverableMessageChannel(inferredChannel)) {
       params.channel = inferredChannel;
+    } else if (sessionDelivery?.channel) {
+      params.channel = sessionDelivery.channel;
+    }
+  }
+  const targetAfterInference = typeof params.target === "string" ? params.target.trim() : "";
+  if (
+    targetAfterInference &&
+    sessionDelivery?.to &&
+    isCurrentSessionAliasTarget({
+      cfg,
+      target: targetAfterInference,
+      sessionKey: input.sessionKey,
+      agentId: resolvedAgentId,
+    })
+  ) {
+    params.target = sessionDelivery.to;
+    if (!params.accountId && sessionDelivery.accountId) {
+      params.accountId = sessionDelivery.accountId;
+    }
+    if (params.threadId == null && sessionDelivery.threadId != null) {
+      params.threadId = String(sessionDelivery.threadId);
     }
   }
 

@@ -8,6 +8,10 @@ import { whatsappPlugin } from "../../../extensions/whatsapp/src/channel.js";
 import { jsonResult } from "../../agents/tools/common.js";
 import type { ChannelPlugin } from "../../channels/plugins/types.js";
 import type { OpenClawConfig } from "../../config/config.js";
+import {
+  clearSessionStoreCacheForTest,
+  resolveAgentMainSessionKey,
+} from "../../config/sessions.js";
 import { setActivePluginRegistry } from "../../plugins/runtime.js";
 import { createOutboundTestPlugin, createTestRegistry } from "../../test-utils/channel-plugins.js";
 import { createIMessageTestPlugin } from "../../test-utils/imessage-test-plugin.js";
@@ -166,6 +170,7 @@ describe("runMessageAction context isolation", () => {
   });
 
   afterEach(() => {
+    clearSessionStoreCacheForTest();
     setActivePluginRegistry(createTestRegistry([]));
   });
 
@@ -347,6 +352,95 @@ describe("runMessageAction context isolation", () => {
 
     expect(result.kind).toBe("send");
     expect(result.channel).toBe("slack");
+  });
+
+  it("infers target from session delivery context when tool context is missing", async () => {
+    const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "msg-session-store-"));
+    const storePath = path.join(tmpDir, "sessions.json");
+    const cfg = {
+      session: { mainKey: "neo", store: storePath },
+      channels: {
+        telegram: {
+          token: "tg-test",
+        },
+      },
+    } as OpenClawConfig;
+    const sessionKey = resolveAgentMainSessionKey({ cfg, agentId: "main" });
+    await fs.writeFile(
+      storePath,
+      JSON.stringify({
+        [sessionKey]: {
+          sessionId: "s-1",
+          lastChannel: "telegram",
+          lastTo: "123456789",
+        },
+      }),
+      "utf8",
+    );
+    try {
+      const result = await runMessageAction({
+        cfg,
+        action: "send",
+        params: { message: "hi" },
+        dryRun: true,
+        agentId: "main",
+        sessionKey: "neo",
+      });
+      expect(result.kind).toBe("send");
+      if (result.kind !== "send") {
+        throw new Error("expected send result");
+      }
+      expect(result.channel).toBe("telegram");
+      expect(result.to).toBe("telegram:123456789");
+    } finally {
+      await fs.rm(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it("maps current session alias targets to the session delivery target", async () => {
+    const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "msg-session-alias-"));
+    const storePath = path.join(tmpDir, "sessions.json");
+    const cfg = {
+      session: { mainKey: "neo", store: storePath },
+      channels: {
+        telegram: {
+          token: "tg-test",
+        },
+      },
+    } as OpenClawConfig;
+    const sessionKey = resolveAgentMainSessionKey({ cfg, agentId: "main" });
+    await fs.writeFile(
+      storePath,
+      JSON.stringify({
+        [sessionKey]: {
+          sessionId: "s-2",
+          lastChannel: "telegram",
+          lastTo: "123456789",
+        },
+      }),
+      "utf8",
+    );
+    try {
+      const result = await runMessageAction({
+        cfg,
+        action: "send",
+        params: {
+          channel: "telegram",
+          target: "neo",
+          message: "hi",
+        },
+        dryRun: true,
+        agentId: "main",
+        sessionKey: "neo",
+      });
+      expect(result.kind).toBe("send");
+      if (result.kind !== "send") {
+        throw new Error("expected send result");
+      }
+      expect(result.to).toBe("telegram:123456789");
+    } finally {
+      await fs.rm(tmpDir, { recursive: true, force: true });
+    }
   });
 
   it("blocks cross-provider sends by default", async () => {

@@ -347,19 +347,19 @@ function parameterValidationError(message: string): Error {
 }
 
 export const CLAUDE_PARAM_GROUPS = {
-  read: [{ keys: ["path", "file_path"], label: "path (path or file_path)" }],
+  read: [{ keys: ["path", "file_path", "filePath"], label: "path (path or file_path)" }],
   write: [
-    { keys: ["path", "file_path"], label: "path (path or file_path)" },
+    { keys: ["path", "file_path", "filePath"], label: "path (path or file_path)" },
     { keys: ["content"], label: "content" },
   ],
   edit: [
-    { keys: ["path", "file_path"], label: "path (path or file_path)" },
+    { keys: ["path", "file_path", "filePath"], label: "path (path or file_path)" },
     {
-      keys: ["oldText", "old_string"],
+      keys: ["oldText", "old_string", "old_text"],
       label: "oldText (oldText or old_string)",
     },
     {
-      keys: ["newText", "new_string"],
+      keys: ["newText", "new_string", "new_text"],
       label: "newText (newText or new_string)",
       allowEmpty: true,
     },
@@ -425,20 +425,55 @@ export function normalizeToolParams(params: unknown): Record<string, unknown> | 
   }
   const record = params as Record<string, unknown>;
   const normalized = { ...record };
+  // filePath → path (common camelCase alias)
+  if ("filePath" in normalized && !("path" in normalized)) {
+    normalized.path = normalized.filePath;
+    delete normalized.filePath;
+  }
   // file_path → path (read, write, edit)
   if ("file_path" in normalized && !("path" in normalized)) {
     normalized.path = normalized.file_path;
     delete normalized.file_path;
+  }
+  // old_text → oldText (edit)
+  if ("old_text" in normalized && !("oldText" in normalized)) {
+    normalized.oldText = normalized.old_text;
+    delete normalized.old_text;
   }
   // old_string → oldText (edit)
   if ("old_string" in normalized && !("oldText" in normalized)) {
     normalized.oldText = normalized.old_string;
     delete normalized.old_string;
   }
+  // oldstring → oldText (common typo/variant emitted by some models)
+  if ("oldstring" in normalized && !("oldText" in normalized)) {
+    normalized.oldText = normalized.oldstring;
+    delete normalized.oldstring;
+  }
+  // oldString → oldText (camelCase variant)
+  if ("oldString" in normalized && !("oldText" in normalized)) {
+    normalized.oldText = normalized.oldString;
+    delete normalized.oldString;
+  }
+  // new_text → newText (edit)
+  if ("new_text" in normalized && !("newText" in normalized)) {
+    normalized.newText = normalized.new_text;
+    delete normalized.new_text;
+  }
   // new_string → newText (edit)
   if ("new_string" in normalized && !("newText" in normalized)) {
     normalized.newText = normalized.new_string;
     delete normalized.new_string;
+  }
+  // newstring → newText (common typo/variant emitted by some models)
+  if ("newstring" in normalized && !("newText" in normalized)) {
+    normalized.newText = normalized.newstring;
+    delete normalized.newstring;
+  }
+  // newString → newText (camelCase variant)
+  if ("newString" in normalized && !("newText" in normalized)) {
+    normalized.newText = normalized.newString;
+    delete normalized.newString;
   }
   // Some providers/models emit text payloads as structured blocks instead of raw strings.
   // Normalize these for write/edit so content matching and writes stay deterministic.
@@ -466,8 +501,15 @@ export function patchToolSchemaForClaudeCompatibility(tool: AnyAgentTool): AnyAg
 
   const aliasPairs: Array<{ original: string; alias: string }> = [
     { original: "path", alias: "file_path" },
+    { original: "path", alias: "filePath" },
     { original: "oldText", alias: "old_string" },
+    { original: "oldText", alias: "old_text" },
+    { original: "oldText", alias: "oldstring" },
+    { original: "oldText", alias: "oldString" },
     { original: "newText", alias: "new_string" },
+    { original: "newText", alias: "new_text" },
+    { original: "newText", alias: "newstring" },
+    { original: "newText", alias: "newString" },
   ];
 
   for (const { original, alias } of aliasPairs) {

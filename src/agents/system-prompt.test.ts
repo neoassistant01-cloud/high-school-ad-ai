@@ -513,6 +513,14 @@ describe("buildAgentSystemPrompt", () => {
 
     expect(prompt).toContain("message: Send messages and channel actions");
     expect(prompt).toContain("### message tool");
+    expect(prompt).toContain("use canonical args: `target` + `message`");
+    expect(prompt).toContain(
+      "Use canonical tool names and args in calls: `read(path)`, `write(path, content)`, `edit(path, oldText, newText)`.",
+    );
+    expect(prompt).toContain(
+      "Before `edit`, read the exact text first and copy it verbatim (including blank lines/indentation); if an edit misses, re-read and retry with the exact block.",
+    );
+    expect(prompt).not.toContain("For `action=send`, include `to` and `message`.");
     expect(prompt).toContain(`respond with ONLY: ${SILENT_REPLY_TOKEN}`);
   });
 
@@ -730,5 +738,18 @@ describe("buildSubagentSystemPrompt", () => {
         expect(prompt, testCase.name).toContain("spawned by the main agent");
       }
     }
+  });
+
+  it("uses canonical message tool arg names in subagent external-contact guidance", () => {
+    const prompt = buildSubagentSystemPrompt({
+      childSessionKey: "agent:main:subagent:abc",
+      task: "notify someone",
+      childDepth: 1,
+      maxSpawnDepth: 2,
+    });
+
+    expect(prompt).toContain("Only use the `message` tool when explicitly instructed");
+    expect(prompt).toContain("`action=send` with `channel`, `target`, `message`");
+    expect(prompt).not.toContain("specific external recipient; otherwise return plain text");
   });
 });

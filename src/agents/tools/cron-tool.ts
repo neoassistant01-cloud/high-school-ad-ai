@@ -253,6 +253,7 @@ PAYLOAD TYPES (payload.kind):
 
 DELIVERY (top-level):
   { "mode": "none|announce|webhook", "channel": "<optional>", "to": "<optional>", "bestEffort": <optional-bool> }
+  - Cron delivery uses \`delivery.to\` (canonical for cron), which is separate from the message tool's \`target\` field.
   - Default for isolated agentTurn jobs (when delivery omitted): "announce"
   - announce: send to chat channel (optional channel/to target)
   - webhook: send finished-run event as HTTP POST to delivery.to (URL required)

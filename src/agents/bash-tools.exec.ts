@@ -77,6 +77,11 @@ function extractScriptTargetFromCommand(
   return null;
 }
 
+function isUnsetPathValue(value: string | undefined): boolean {
+  const normalized = value?.trim().toLowerCase();
+  return !normalized || normalized === "undefined" || normalized === "null";
+}
+
 async function validateScriptFileForShellBleed(params: {
   command: string;
   workdir: string;
@@ -381,11 +386,17 @@ export function createExecTool(
         : mergedEnv;
 
       if (!sandbox && host === "gateway" && !params.env?.PATH) {
+        if (isUnsetPathValue(env.PATH)) {
+          delete env.PATH;
+        }
         const shellPath = getShellPathFromLoginShell({
           env: process.env,
           timeoutMs: resolveShellEnvFallbackTimeoutMs(process.env),
         });
         applyShellPath(env, shellPath);
+        if (isUnsetPathValue(env.PATH)) {
+          env.PATH = DEFAULT_PATH;
+        }
       }
 
       // `tools.exec.pathPrepend` is only meaningful when exec runs locally (gateway) or in the sandbox.

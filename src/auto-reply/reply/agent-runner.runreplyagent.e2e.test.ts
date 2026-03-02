@@ -34,6 +34,7 @@ type EmbeddedRunParams = {
 const state = vi.hoisted(() => ({
   runEmbeddedPiAgentMock: vi.fn(),
   runCliAgentMock: vi.fn(),
+  readPostCompactionContextMock: vi.fn(),
 }));
 
 let modelFallbackModule: typeof import("../../agents/model-fallback.js");
@@ -81,6 +82,11 @@ vi.mock("./queue.js", () => ({
   scheduleFollowupDrain: vi.fn(),
 }));
 
+vi.mock("./post-compaction-context.js", () => ({
+  readPostCompactionContext: (workspaceDir: string) =>
+    state.readPostCompactionContextMock(workspaceDir),
+}));
+
 beforeAll(async () => {
   // Avoid attributing the initial agent-runner import cost to the first test case.
   modelFallbackModule = await import("../../agents/model-fallback.js");
@@ -91,6 +97,8 @@ beforeAll(async () => {
 beforeEach(() => {
   state.runEmbeddedPiAgentMock.mockClear();
   state.runCliAgentMock.mockClear();
+  state.readPostCompactionContextMock.mockReset();
+  state.readPostCompactionContextMock.mockResolvedValue(null);
   vi.mocked(enqueueFollowupRun).mockClear();
   vi.mocked(scheduleFollowupDrain).mockClear();
   vi.stubEnv("OPENCLAW_TEST_FAST", "1");
@@ -109,6 +117,7 @@ function createMinimalRun(params?: {
   shouldFollowup?: boolean;
   resolvedQueueMode?: string;
   runOverrides?: Partial<FollowupRun["run"]>;
+  workspaceDir?: string;
 }) {
   const typing = createMockTypingController();
   const opts = params?.opts;
@@ -129,7 +138,7 @@ function createMinimalRun(params?: {
       sessionKey,
       messageProvider: "whatsapp",
       sessionFile: "/tmp/session.jsonl",
-      workspaceDir: "/tmp",
+      workspaceDir: params?.workspaceDir ?? "/tmp",
       config: {},
       skillsSnapshot: {},
       provider: "anthropic",
@@ -1107,6 +1116,25 @@ describe("runReplyAgent typing (heartbeat)", () => {
         fallbackSpy.mockRestore();
       }
     }
+  });
+
+  it("reads post-compaction context from the resolved workspace, not cwd", async () => {
+    state.runEmbeddedPiAgentMock.mockImplementationOnce(async (params: AgentRunParams) => {
+      params.onAgentEvent?.({
+        stream: "compaction",
+        data: { phase: "end", willRetry: false },
+      });
+      return { payloads: [{ text: "final" }], meta: {} };
+    });
+
+    const workspaceDir = "/tmp/workspace-from-followup-run";
+    const { run } = createMinimalRun({
+      workspaceDir,
+      sessionKey: "main",
+    });
+    await run();
+
+    expect(state.readPostCompactionContextMock).toHaveBeenCalledWith(workspaceDir);
   });
 
   it("retries after compaction failure by resetting the session", async () => {

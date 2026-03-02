@@ -139,8 +139,10 @@ function buildMessagingSection(params: {
           "",
           "### message tool",
           "- Use `message` for proactive sends + channel actions (polls, reactions, etc.).",
-          "- For `action=send`, include `to` and `message`.",
+          "- For `action=send`, use canonical args: `target` + `message` (prefer `target`, not `to`).",
           `- If multiple channels are configured, pass \`channel\` (${params.messageChannelOptions}).`,
+          "- Use canonical tool names and args in calls: `read(path)`, `write(path, content)`, `edit(path, oldText, newText)`.",
+          "- Before `edit`, read the exact text first and copy it verbatim (including blank lines/indentation); if an edit misses, re-read and retry with the exact block.",
           `- If you use \`message\` (\`action=send\`) to deliver your user-visible reply, respond with ONLY: ${SILENT_REPLY_TOKEN} (avoid duplicate replies).`,
           params.inlineButtonsEnabled
             ? "- Inline buttons supported. Use `action=send` with `buttons=[[{text,callback_data,style?}]]`; `style` can be `primary`, `success`, or `danger`."

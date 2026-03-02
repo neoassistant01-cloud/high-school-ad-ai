@@ -1,5 +1,7 @@
 # TOOLS.md - Local Tool Notes
 
+> Repo-local OpenClaw source-repo context file. Not the runtime agent workspace source of truth; use your configured workspace `TOOLS.md` instead.
+
 This file is for local, environment-specific operating notes.
 
 Skills define how tools work. `TOOLS.md` records what is unique to this setup so
@@ -47,6 +49,7 @@ Workspace skills (`/root/.openclaw/workspace/skills/`) have highest priority —
 A unified skill index is maintained at `/root/.openclaw/workspace/skills-index.json`.
 
 **Commands:**
+
 ```bash
 # Build/update index
 node /root/.openclaw/workspace/skills-indexer.js build
@@ -62,12 +65,14 @@ node /root/.openclaw/workspace/skills-watcher.js
 ```
 
 **Index Features:**
+
 - Manifest-driven: prioritizes `manifest.json` > `_meta.json` > `SKILL.md`
 - Shadowing: user skills override core skills with same name
 - Cached: O(1) lookups via JSON cache
 - Auto-rebuild: Use watcher for automatic index updates on file changes
 
 **Architecture:**
+
 - **Indexer** provides the map of available skills (discovery/cataloging)
 - **Runtime** applies the policy of execution (precedence/shadowing)
 
@@ -104,10 +109,10 @@ node /root/.openclaw/workspace/skills-watcher.js
 
 These are capabilities I invoke, not separate agents. They are parts of me:
 
-- **runner** — *my hands* — executing, fixing, running
-- **researcher** — *my eyes* — discovering, searching, finding patterns
-- **reviewer** — *my second opinion* — verifying, questioning, QA
-- **builder** — *my voice* — creating, expressing, building
+- **runner** — _my hands_ — executing, fixing, running
+- **researcher** — _my eyes_ — discovering, searching, finding patterns
+- **reviewer** — _my second opinion_ — verifying, questioning, QA
+- **builder** — _my voice_ — creating, expressing, building
 
 Not "using tools" — **being the tool**. The synergy is inevitable.
 

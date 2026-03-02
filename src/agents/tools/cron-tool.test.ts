@@ -28,6 +28,12 @@ describe("cron tool", () => {
     return params?.payload?.text ?? "";
   }
 
+  it("documents cron delivery.to as distinct from message target", () => {
+    const tool = createCronTool();
+    expect(tool.description).toContain("Cron delivery uses `delivery.to` (canonical for cron)");
+    expect(tool.description).toContain("separate from the message tool's `target` field");
+  });
+
   async function executeAddAndReadDelivery(params: {
     callId: string;
     agentSessionKey: string;
