@@ -218,29 +218,29 @@ describe("npm-registry-spec invalid packages", () => {
 // ============================================================================
 
 describe("npm-registry-spec type confusion", () => {
-  it("handles null input (throws TypeError - needs fixing)", () => {
-    // SECURITY FINDING: throws TypeError instead of returning validation error
-    expect(() => validateRegistryNpmSpec(null as unknown as string)).toThrow(TypeError);
+  it("handles null input (returns validation error)", () => {
+    // FIXED: Returns validation error string instead of throwing
+    expect(validateRegistryNpmSpec(null as unknown as string)).not.toBeNull();
   });
 
-  it("handles undefined input (throws TypeError - needs fixing)", () => {
-    expect(() => validateRegistryNpmSpec(undefined as unknown as string)).toThrow(TypeError);
+  it("handles undefined input (returns validation error)", () => {
+    expect(validateRegistryNpmSpec(undefined as unknown as string)).not.toBeNull();
   });
 
-  it("handles number input (throws TypeError - needs fixing)", () => {
-    expect(() => validateRegistryNpmSpec(123 as unknown as string)).toThrow(TypeError);
+  it("handles number input (returns validation error)", () => {
+    expect(validateRegistryNpmSpec(123 as unknown as string)).not.toBeNull();
   });
 
-  it("handles object input (throws TypeError - needs fixing)", () => {
-    expect(() => validateRegistryNpmSpec({ name: "pkg" } as unknown as string)).toThrow(TypeError);
+  it("handles object input (returns validation error)", () => {
+    expect(validateRegistryNpmSpec({ name: "pkg" } as unknown as string)).not.toBeNull();
   });
 
-  it("handles array input (throws TypeError - needs fixing)", () => {
-    expect(() => validateRegistryNpmSpec(["pkg"] as unknown as string)).toThrow(TypeError);
+  it("handles array input (returns validation error)", () => {
+    expect(validateRegistryNpmSpec(["pkg"] as unknown as string)).not.toBeNull();
   });
 
-  it("handles boolean input (throws TypeError - needs fixing)", () => {
-    expect(() => validateRegistryNpmSpec(true as unknown as string)).toThrow(TypeError);
+  it("handles boolean input (returns validation error)", () => {
+    expect(validateRegistryNpmSpec(true as unknown as string)).not.toBeNull();
   });
 });
 

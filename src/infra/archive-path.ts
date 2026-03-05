@@ -6,13 +6,27 @@ export function isWindowsDrivePath(value: string): boolean {
 }
 
 export function normalizeArchiveEntryPath(raw: string): string {
-  return raw.replaceAll("\\", "/");
+  if (typeof raw !== "string") {
+    throw new TypeError("entryPath must be a string");
+  }
+  // Decode URL-encoded path traversal attempts before validation
+  let decoded = raw;
+  let prev = "";
+  // Decode until no more changes (handle double/triple encoding)
+  while (decoded !== prev) {
+    prev = decoded;
+    decoded = decodeURIComponent(decoded);
+  }
+  return decoded.replaceAll("\\", "/");
 }
 
 export function validateArchiveEntryPath(
   entryPath: string,
   params?: { escapeLabel?: string },
 ): void {
+  if (typeof entryPath !== "string") {
+    throw new TypeError("entryPath must be a string");
+  }
   if (!entryPath || entryPath === "." || entryPath === "./") {
     return;
   }

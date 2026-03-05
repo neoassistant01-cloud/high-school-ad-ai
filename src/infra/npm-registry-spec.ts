@@ -1,4 +1,7 @@
-export function validateRegistryNpmSpec(rawSpec: string): string | null {
+export function validateRegistryNpmSpec(rawSpec: unknown): string | null {
+  if (typeof rawSpec !== "string") {
+    return "npm spec must be a string";
+  }
   const spec = rawSpec.trim();
   if (!spec) {
     return "missing npm spec";

@@ -40,20 +40,17 @@ describe("archive-path path traversal attacks", () => {
   });
 
   describe("encoded traversal attempts", () => {
-    it("accepts URL-encoded dots (NOT decoded - potential bypass)", () => {
-      // SECURITY FINDING: %2e%2e is NOT decoded before validation
-      // This passes validation but could be exploited in some extraction contexts
-      expect(() => validateArchiveEntryPath("%2e%2e/passwd")).not.toThrow();
+    it("rejects URL-encoded dots (now decoded before validation)", () => {
+      // FIXED: %2e%2e is now decoded to ../ before validation
+      expect(() => validateArchiveEntryPath("%2e%2e/passwd")).toThrow();
     });
 
-    it("accepts double-encoded traversal (potential bypass)", () => {
-      // SECURITY FINDING: %252e is NOT decoded
-      expect(() => validateArchiveEntryPath("%252e%252e/passwd")).not.toThrow();
+    it("rejects double-encoded traversal (now decoded)", () => {
+      expect(() => validateArchiveEntryPath("%252e%252e/passwd")).toThrow();
     });
 
-    it("accepts mixed encoding (potential bypass)", () => {
-      // SECURITY FINDING: ..%2f is NOT decoded
-      expect(() => validateArchiveEntryPath("..%2fpasswd")).not.toThrow();
+    it("rejects mixed encoding (now decoded)", () => {
+      expect(() => validateArchiveEntryPath("..%2fpasswd")).toThrow();
     });
   });
 
@@ -213,29 +210,32 @@ describe("archive-path output resolution edge cases", () => {
 // ============================================================================
 
 describe("archive-path type confusion", () => {
-  it("handles undefined input (returns early - acceptable)", () => {
-    // undefined is falsy, returns early without error - acceptable
-    expect(() => validateArchiveEntryPath(undefined as unknown as string)).not.toThrow();
-  });
-
-  it("handles null input (returns early - acceptable)", () => {
-    // null is falsy, returns early without error - acceptable
-    expect(() => validateArchiveEntryPath(null as unknown as string)).not.toThrow();
-  });
-
-  it("handles number input (throws TypeError - needs fixing)", () => {
-    // SECURITY FINDING: number passes initial check but throws on .replaceAll()
-    expect(() => validateArchiveEntryPath(123 as unknown as string)).toThrow(TypeError);
-  });
-
-  it("handles object input (throws TypeError - needs fixing)", () => {
-    expect(() => validateArchiveEntryPath({ path: "../etc" } as unknown as string)).toThrow(
-      TypeError,
+  it("handles undefined input (returns error via TypeError)", () => {
+    // FIXED: Now properly validates type first
+    expect(() => validateArchiveEntryPath(undefined as unknown as string)).toThrow(
+      "must be a string",
     );
   });
 
-  it("handles array input (throws TypeError - needs fixing)", () => {
-    expect(() => validateArchiveEntryPath(["../etc"] as unknown as string)).toThrow(TypeError);
+  it("handles null input (returns error via TypeError)", () => {
+    expect(() => validateArchiveEntryPath(null as unknown as string)).toThrow("must be a string");
+  });
+
+  it("handles number input (returns error via TypeError)", () => {
+    // FIXED: Now properly validates type first
+    expect(() => validateArchiveEntryPath(123 as unknown as string)).toThrow("must be a string");
+  });
+
+  it("handles object input (returns error via TypeError)", () => {
+    expect(() => validateArchiveEntryPath({ path: "../etc" } as unknown as string)).toThrow(
+      "must be a string",
+    );
+  });
+
+  it("handles array input (returns error via TypeError)", () => {
+    expect(() => validateArchiveEntryPath(["../etc"] as unknown as string)).toThrow(
+      "must be a string",
+    );
   });
 });
 

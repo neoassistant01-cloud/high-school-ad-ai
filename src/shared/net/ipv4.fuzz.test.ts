@@ -252,30 +252,25 @@ describe("ipv4 type confusion", () => {
     expect(validateDottedDecimalIPv4Input(undefined)).not.toBeUndefined();
   });
 
-  it("handles number input (throws TypeError - needs fixing)", () => {
-    // Number passed directly throws because .trim() doesn't exist on number
-    expect(() => validateDottedDecimalIPv4Input(3232235777 as unknown as string)).toThrow(
-      TypeError,
-    );
+  it("handles number input (returns validation error)", () => {
+    // FIXED: Returns validation error string instead of throwing
+    expect(validateDottedDecimalIPv4Input(3232235777 as unknown as string)).not.toBeUndefined();
   });
 
-  it("handles object input (throws TypeError - needs fixing)", () => {
-    // Object.toString() = "[object Object]" - throws on trim()
-    expect(() =>
+  it("handles object input (returns validation error)", () => {
+    expect(
       validateDottedDecimalIPv4Input({ ip: "192.168.1.1" } as unknown as string),
-    ).toThrow(TypeError);
+    ).not.toBeUndefined();
   });
 
-  it("handles array input (throws TypeError - needs fixing)", () => {
-    // Array.toString() = "192.168.1.1" - but throws on trim()
-    expect(() => validateDottedDecimalIPv4Input(["192.168.1.1"] as unknown as string)).toThrow(
-      TypeError,
-    );
+  it("handles array input (returns validation error)", () => {
+    expect(
+      validateDottedDecimalIPv4Input(["192.168.1.1"] as unknown as string),
+    ).not.toBeUndefined();
   });
 
-  it("handles boolean input (throws TypeError - needs fixing)", () => {
-    // boolean.toString() = "true" - but throws on trim()
-    expect(() => validateDottedDecimalIPv4Input(true as unknown as string)).toThrow(TypeError);
+  it("handles boolean input (returns validation error)", () => {
+    expect(validateDottedDecimalIPv4Input(true as unknown as string)).not.toBeUndefined();
   });
 });
 
