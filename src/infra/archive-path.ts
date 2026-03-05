@@ -13,9 +13,14 @@ export function normalizeArchiveEntryPath(raw: string): string {
   let decoded = raw;
   let prev = "";
   // Decode until no more changes (handle double/triple encoding)
+  // Skip malformed URIs (will be caught as invalid later)
   while (decoded !== prev) {
     prev = decoded;
-    decoded = decodeURIComponent(decoded);
+    try {
+      decoded = decodeURIComponent(decoded);
+    } catch {
+      break;
+    }
   }
   return decoded.replaceAll("\\", "/");
 }
