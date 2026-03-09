@@ -13,6 +13,25 @@ metadata:
 
 Use the Notion API to create/read/update pages, data sources (databases), and blocks.
 
+## Purpose: OpenClaw Code Auditor
+
+This skill is the **reporting layer** for the OpenClaw code auditor agent. The full workflow:
+
+1. **Audit Agent** → reads files from `/opt/openclaw` repo, line by line
+2. **Analysis** → identifies issues (bugs, security, performance, style)
+3. **Report to Notion** → writes findings to a designated Notion page (e.g., "Audit Agents")
+4. **Frontier Model** → Cory reviews Notion reports, then makes the actual code edits
+
+### Cron Job Setup (Future)
+
+The auditor will run periodically (e.g., every hour) to:
+
+- Iterate through repo files sequentially
+- Analyze each file for issues
+- Append findings to Notion
+
+Target page for reports: **Audit Agents** (`31e621b0-7132-8037-b932-c032ddd7e993`)
+
 ## Setup
 
 1. Create an integration at https://notion.so/my-integrations
@@ -170,3 +189,28 @@ Common property formats for database items:
 - The API cannot set database view filters — that's UI-only
 - Rate limit: ~3 requests/second average
 - Use `is_inline: true` when creating data sources to embed them in pages
+
+## Audit Report Template
+
+When writing audit findings to Notion, use this format:
+
+```bash
+# Example: Write audit findings for a file
+FILE_PATH="src/cli/index.ts"
+ISSUES='- Line 42: Missing null check
+- Line 87: Use console.error instead of console.log
+- Security: API key exposed'
+
+curl -X PATCH "https://api.notion.com/v1/blocks/{page_id}/children" \
+  -H "Authorization: Bearer $NOTION_KEY" \
+  -H "Notion-Version: 2025-09-03" \
+  -H "Content-Type: application/json" \
+  -d "{
+    \"children\": [
+      {\"object\": \"block\", \"type\": \"heading_3\", \"heading_3\": {\"rich_text\": [{\"text\": {\"content\": \"$FILE_PATH\"}}]}},
+      {\"object\": \"block\", \"type\": \"paragraph\", \"paragraph\": {\"rich_text\": [{\"text\": {\"content\": \"$ISSUES\"}}]}}
+    ]
+  }"
+```
+
+**Audit page ID:** `31e621b0-7132-8037-b932-c032ddd7e993` (Audit Agents)
