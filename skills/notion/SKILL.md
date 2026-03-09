@@ -17,18 +17,17 @@ Use the Notion API to create/read/update pages, data sources (databases), and bl
 
 This skill is the **reporting layer** for the OpenClaw code auditor agent. The full workflow:
 
-1. **Audit Agent** → reads files from `/opt/openclaw` repo, line by line
+1. **Audit Agent** → reads files from `/opt/openclaw` repo on branch `Zero1-Biblelot`, line by line
 2. **Analysis** → identifies issues (bugs, security, performance, style)
 3. **Report to Notion** → writes findings to a designated Notion page (e.g., "Audit Agents")
 4. **Frontier Model** → Cory reviews Notion reports, then makes the actual code edits
 
-### Cron Job Setup (Future)
+### Target Repository & Branch
 
-The auditor will run periodically (e.g., every hour) to:
-
-- Iterate through repo files sequentially
-- Analyze each file for issues
-- Append findings to Notion
+- **Repo:** `/opt/openclaw`
+- **Branch:** `Zero1-Biblelot` (Biblelot project)
+- **State file:** `/root/.openclaw/audit-state.json` (tracks progress)
+- **Files per run:** 1 file every 30 minutes (cron)
 
 Target page for reports: **Audit Agents** (`31e621b0-7132-8037-b932-c032ddd7e993`)
 
