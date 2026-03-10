@@ -25,3 +25,13 @@ Check for pending security audit: if /root/.openclaw/audit-security-pending.txt 
 3. Write findings to Notion "Audit Agents" page (tag as "Security/Reliability Review")
 4. Update /root/.openclaw/audit-security-state.json with new index
 5. Delete /root/.openclaw/audit-security-pending.txt
+
+## Code Quality & Maintainability Audit Task
+
+Check for pending quality audit: if /root/.openclaw/audit-quality-pending.txt exists:
+
+1. Read the file (format: full_path|relative_path|index)
+2. Read and analyze the file content for code quality, readability, cognitive load, convention drift
+3. Write findings to Notion "Audit Agents" page (tag as "Code Quality Review")
+4. Update /root/.openclaw/audit-quality-state.json with new index
+5. Delete /root/.openclaw/audit-quality-pending.txt
