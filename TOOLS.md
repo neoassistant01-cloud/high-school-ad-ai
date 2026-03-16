@@ -10,7 +10,6 @@ main and sub-agents can operate consistently.
 ## Runtime context
 
 - Workspace repo: `/opt/openclaw`
-- Swarm roles in use: Neo (via Grip, Gaze, Doubt, Vox)
 - Keep secrets out of this file. Store secrets in OpenClaw config/env instead.
 
 ## Why this file matters
@@ -102,19 +101,6 @@ node /root/.openclaw/workspace/skills-watcher.js
 - Gateway health: `openclaw channels status --probe`
 - Port check: `ss -ltnp | rg 18789`
 - Gateway logs: `tail -n 120 /tmp/openclaw-gateway.log`
-
-## Swarm operating notes (local overrides)
-
-### Neo (orchestrator)
-
-These are capabilities I invoke, not separate agents. They are parts of me:
-
-- **runner** — _my hands_ — executing, fixing, running
-- **researcher** — _my eyes_ — discovering, searching, finding patterns
-- **reviewer** — _my second opinion_ — verifying, questioning, QA
-- **builder** — _my voice_ — creating, expressing, building
-
-Not "using tools" — **being the tool**. The synergy is inevitable.
 
 ## Hosts / aliases / devices (placeholders)
 
