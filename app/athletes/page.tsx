@@ -5,11 +5,26 @@ import { Athlete } from '@/types';
 
 export default function AthletesPage() {
   const [filter, setFilter] = useState('all');
+  const [search, setSearch] = useState('');
   const [selectedAthlete, setSelectedAthlete] = useState<Athlete | null>(null);
 
-  const filteredAthletes = filter === 'all' 
-    ? mockAthletes 
-    : mockAthletes.filter(a => a.grade === parseInt(filter));
+  const filteredAthletes = mockAthletes.filter(athlete => {
+    // Grade filter
+    if (filter !== 'all' && athlete.grade !== parseInt(filter)) return false;
+    // Search filter
+    if (search) {
+      const searchLower = search.toLowerCase();
+      const fullName = `${athlete.firstName} ${athlete.lastName}`.toLowerCase();
+      const matchesName = fullName.includes(searchLower);
+      const matchesId = athlete.studentId.toLowerCase().includes(searchLower);
+      const matchesSport = athlete.sports.some(sportId => {
+        const sport = mockSports.find(s => s.id === sportId);
+        return sport?.name.toLowerCase().includes(searchLower) || sport?.shortName.toLowerCase().includes(searchLower);
+      });
+      return matchesName || matchesId || matchesSport;
+    }
+    return true;
+  });
 
   const getSportNames = (sportIds: string[]) => {
     return sportIds.map(id => mockSports.find(s => s.id === id)?.shortName).join(', ');
@@ -23,19 +38,44 @@ export default function AthletesPage() {
     <div className="space-y-6">
       <div className="flex justify-between items-center flex-wrap gap-4">
         <h1 className="text-2xl font-bold text-slate-900">🏃 Athletes</h1>
-        <select 
-          value={filter} 
-          onChange={(e) => setFilter(e.target.value)}
-          className="px-4 py-2 border border-slate-300 rounded-lg"
-        >
-          <option value="all">All Grades</option>
-          <option value="9">9th Grade</option>
-          <option value="10">10th Grade</option>
-          <option value="11">11th Grade</option>
-          <option value="12">12th Grade</option>
-        </select>
+        <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium">
+          + Add Athlete
+        </button>
       </div>
 
+      {/* Search and Filter */}
+      <div className="bg-white rounded-lg shadow p-4">
+        <div className="flex flex-col sm:flex-row gap-3">
+          <div className="flex-1 relative">
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">🔍</span>
+            <input
+              type="text"
+              placeholder="Search by name, student ID, or sport..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            />
+          </div>
+          <select 
+            value={filter} 
+            onChange={(e) => setFilter(e.target.value)}
+            className="px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+          >
+            <option value="all">All Grades</option>
+            <option value="9">9th Grade</option>
+            <option value="10">10th Grade</option>
+            <option value="11">11th Grade</option>
+            <option value="12">12th Grade</option>
+          </select>
+        </div>
+        {search && (
+          <div className="mt-2 text-sm text-slate-500">
+            Found {filteredAthletes.length} athlete{filteredAthletes.length !== 1 ? 's' : ''}
+          </div>
+        )}
+      </div>
+
+      {/* Athletes Table */}
       <div className="bg-white rounded-lg shadow overflow-hidden">
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-slate-200">
@@ -78,6 +118,11 @@ export default function AthletesPage() {
             </tbody>
           </table>
         </div>
+        {filteredAthletes.length === 0 && (
+          <div className="p-8 text-center text-slate-500">
+            No athletes found matching your search.
+          </div>
+        )}
       </div>
 
       {/* Athlete Detail Modal */}

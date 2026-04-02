@@ -1,0 +1,14 @@
+{
+  "/_not-found/page": "app/_not-found/page.js",
+  "/assistant/page": "app/assistant/page.js",
+  "/athletes/page": "app/athletes/page.js",
+  "/budget/page": "app/budget/page.js",
+  "/eligibility/page": "app/eligibility/page.js",
+  "/facilities/page": "app/facilities/page.js",
+  "/favicon.ico/route": "app/favicon.ico/route.js",
+  "/page": "app/page.js",
+  "/roster/page": "app/roster/page.js",
+  "/schedule/page": "app/schedule/page.js",
+  "/sports/page": "app/sports/page.js",
+  "/messages/page": "app/messages/page.js"
+}

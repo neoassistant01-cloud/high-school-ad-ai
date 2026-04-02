@@ -178,3 +178,29 @@ export interface School {
   phone: string;
   athleticDirectorId: string;
 }
+
+// ==================== ROSTER ====================
+export interface RosterEntry {
+  id: string;
+  athleteId: string;
+  sportId: string;
+  season: string;
+  schoolYear: string;
+  jerseyNumber: number | null;
+  position: string;
+  role: 'varsity' | 'jv' | 'junior-high' | 'freshman';
+  isCaptain: boolean;
+  isManager: boolean;
+  addedAt: string;
+  removedAt?: string;
+  status: 'active' | 'removed';
+}
+
+export interface AthleteAcademics {
+  gpa: number;
+  hasPhysical: boolean;
+  physicalExpiry: string;
+  hasConsentForm: boolean;
+  hasConcussionForm: boolean;
+  hasTransportForm: boolean;
+}

@@ -11,8 +11,10 @@ const navItems = [
   { href: '/sports', label: 'Sports', icon: '⚽' },
   { href: '/eligibility', label: 'Eligibility', icon: '✅' },
   { href: '/schedule', label: 'Schedule', icon: '📅' },
+  { href: '/facilities', label: 'Facilities', icon: '🏟️' },
   { href: '/budget', label: 'Budget', icon: '💰' },
   { href: '/messages', label: 'Messages', icon: '✉️' },
+  { href: '/injuries', label: 'Injuries', icon: '🏥' },
 ];
 
 export default function Navbar() {

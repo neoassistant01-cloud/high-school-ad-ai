@@ -8,6 +8,8 @@ import {
   mockSchedule, 
   mockBudgets, 
   mockMessages,
+  mockEligibilityChecks,
+  mockAthletesWithAcademics,
 
 } from '@/data/mock';
 
@@ -39,6 +41,112 @@ export default function Dashboard() {
     .sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime())
     .slice(0, 4);
 
+  // Eligibility alerts from mock data
+  const eligibilityAlerts: { type: string; athlete: string; message: string; severity: string }[] = [];
+  
+  // Check pending eligibility
+  mockEligibilityChecks.forEach(check => {
+    if (check.status === 'pending') {
+      const athlete = mockAthletes.find(a => a.id === check.athleteId);
+      const failedCheck = check.checks.find(c => !c.passed);
+      if (athlete && failedCheck) {
+        eligibilityAlerts.push({
+          type: 'Eligibility',
+          athlete: `${athlete.firstName} ${athlete.lastName}`,
+          message: failedCheck.notes || 'Requires review',
+          severity: 'urgent',
+        });
+      }
+    }
+  });
+
+  // Check academic issues (GPA < 2.0 for MSHSL eligibility)
+  Object.entries(mockAthletesWithAcademics).forEach(([athleteId, acad]) => {
+    if (acad.gpa < 2.0) {
+      const athlete = mockAthletes.find(a => a.id === athleteId);
+      if (athlete) {
+        eligibilityAlerts.push({
+          type: 'Academic',
+          athlete: `${athlete.firstName} ${athlete.lastName}`,
+          message: `GPA: ${acad.gpa.toFixed(2)} - Below 2.0 threshold`,
+          severity: 'urgent',
+        });
+      }
+    }
+  });
+
+  // Check missing physicals
+  Object.entries(mockAthletesWithAcademics).forEach(([athleteId, acad]) => {
+    if (!acad.hasPhysical && acad.physicalExpiry === '') {
+      const athlete = mockAthletes.find(a => a.id === athleteId);
+      if (athlete) {
+        eligibilityAlerts.push({
+          type: 'Physical',
+          athlete: `${athlete.firstName} ${athlete.lastName}`,
+          message: 'Missing physical exam',
+          severity: 'high',
+        });
+      }
+    }
+  });
+
+  // Check expiring physicals (within 30 days)
+  const thirtyDaysFromNow = new Date();
+  thirtyDaysFromNow.setDate(thirtyDaysFromNow.getDate() + 30);
+  Object.entries(mockAthletesWithAcademics).forEach(([athleteId, acad]) => {
+    if (acad.hasPhysical && acad.physicalExpiry && acad.physicalExpiry !== '') {
+      const expiry = new Date(acad.physicalExpiry);
+      if (expiry <= thirtyDaysFromNow) {
+        const athlete = mockAthletes.find(a => a.id === athleteId);
+        if (athlete) {
+          eligibilityAlerts.push({
+            type: 'Physical',
+            athlete: `${athlete.firstName} ${athlete.lastName}`,
+            message: `Physical expires ${acad.physicalExpiry}`,
+            severity: 'warning',
+          });
+        }
+      }
+    }
+  });
+
+  // Check missing forms
+  Object.entries(mockAthletesWithAcademics).forEach(([athleteId, acad]) => {
+    if (!acad.hasConsentForm) {
+      const athlete = mockAthletes.find(a => a.id === athleteId);
+      if (athlete) {
+        eligibilityAlerts.push({
+          type: 'Form',
+          athlete: `${athlete.firstName} ${athlete.lastName}`,
+          message: 'Missing consent form',
+          severity: 'warning',
+        });
+      }
+    }
+    if (!acad.hasConcussionForm) {
+      const athlete = mockAthletes.find(a => a.id === athleteId);
+      if (athlete) {
+        eligibilityAlerts.push({
+          type: 'Form',
+          athlete: `${athlete.firstName} ${athlete.lastName}`,
+          message: 'Missing concussion form',
+          severity: 'warning',
+        });
+      }
+    }
+    if (!acad.hasTransportForm) {
+      const athlete = mockAthletes.find(a => a.id === athleteId);
+      if (athlete) {
+        eligibilityAlerts.push({
+          type: 'Form',
+          athlete: `${athlete.firstName} ${athlete.lastName}`,
+          message: 'Missing transport form',
+          severity: 'warning',
+        });
+      }
+    }
+  });
+
   // Quick links for AD tasks
   const quickLinks = [
     { label: 'Ask AI', href: '/assistant', icon: '🤖', color: 'bg-purple-50 border-purple-200 text-purple-700 hover:bg-purple-100' },
@@ -54,6 +162,40 @@ export default function Dashboard() {
         <h1 className="text-2xl font-bold text-slate-900">🏈 Athletic Director Dashboard</h1>
         <p className="text-slate-600 mt-1">Welcome back, Cory! Here&apos;s your program overview.</p>
       </div>
+
+      {/* Eligibility Alerts - Critical for AD */}
+      {eligibilityAlerts.length > 0 && (
+        <div className="bg-red-50 border border-red-200 rounded-lg shadow">
+          <div className="p-4 border-b border-red-200 flex justify-between items-center">
+            <h2 className="text-lg font-semibold text-red-800">⚠️ Eligibility Alerts ({eligibilityAlerts.length})</h2>
+            <Link href="/eligibility" className="text-sm text-red-700 hover:underline">Review all →</Link>
+          </div>
+          <div className="p-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+              {eligibilityAlerts.slice(0, 6).map((alert, idx) => (
+                <div 
+                  key={idx} 
+                  className={`p-3 rounded-lg border-l-4 ${
+                    alert.severity === 'urgent' ? 'bg-red-100 border-red-500' :
+                    alert.severity === 'high' ? 'bg-orange-100 border-orange-500' :
+                    'bg-yellow-100 border-yellow-500'
+                  }`}
+                >
+                  <div className="flex justify-between items-start">
+                    <div className="font-medium text-slate-900 text-sm">{alert.athlete}</div>
+                    <span className={`text-xs px-2 py-0.5 rounded ${
+                      alert.severity === 'urgent' ? 'bg-red-200 text-red-800' :
+                      alert.severity === 'high' ? 'bg-orange-200 text-orange-800' :
+                      'bg-yellow-200 text-yellow-800'
+                    }`}>{alert.type}</span>
+                  </div>
+                  <div className="text-sm text-slate-600 mt-1">{alert.message}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Quick Links */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
